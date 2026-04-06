@@ -1,0 +1,420 @@
+:root {
+  --bg:       #0f0f1a;
+  --surface:  #1c1c2e;
+  --surface2: #252538;
+  --border:   #3a3a55;
+  --accent:   #7c6af7;
+  --accent2:  #4ecdc4;
+  --text:     #e8e8f0;
+  --muted:    #888899;
+
+  --maj-color: #a09aee;
+  --min-color: #5ecec6;
+  --dim-color: #f7956a;
+
+  --kb-height:    72px;
+  --kb-bk-height: 46px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════
+   ヘッダー
+═══════════════════════════ */
+header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ctrl-group label {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+select {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 22px 5px 8px;
+  font-size: 13px;
+  cursor: pointer;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888899'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  width: 70px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+input[type=range]::-moz-range-thumb {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+}
+
+.disp-btns {
+  display: flex;
+  gap: 3px;
+}
+.disp-btns button {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 4px 9px;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+.disp-btns button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ═══════════════════════════
+   鍵盤
+═══════════════════════════ */
+.kb-section {
+  flex-shrink: 0;
+  padding: 8px 14px 6px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.kb-label {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+
+#keyboard {
+  position: relative;
+  width: 100%;
+  user-select: none;
+}
+
+/* 白鍵列 */
+.kb-white-row {
+  display: flex;
+  width: 100%;
+  height: var(--kb-height);
+}
+
+.kb-wk {
+  flex: 1;
+  background: #dde1f0;
+  border: 1px solid #aab;
+  border-radius: 0 0 5px 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 3px;
+  min-width: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.06s;
+}
+.kb-wk:active { background: #c8c2f8; }
+.kb-wk .kb-deg {
+  font-size: clamp(7px, 1.8vw, 10px);
+  font-weight: 700;
+  color: #556;
+  line-height: 1;
+}
+
+.kb-wk.kb-root { background: #a8ede6; border-color: var(--accent2); }
+.kb-wk.kb-root .kb-deg { color: #006a5e; }
+
+.kb-wk.kb-lit  { background: #b8b2f5; border-color: var(--accent); }
+.kb-wk.kb-lit  .kb-deg { color: #3a34aa; }
+
+/* 黒鍵オーバーレイ */
+.kb-black-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: var(--kb-bk-height);
+  pointer-events: none; /* 黒鍵自身で個別に有効化 */
+}
+
+.kb-bk {
+  --bk-half: calc(100% / 14 * 0.31);
+  position: absolute;
+  width: calc(100% / 14 * 0.62);
+  height: 100%;
+  background: #1a1a2e;
+  border: 1px solid #333;
+  border-radius: 0 0 4px 4px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 2px;
+  pointer-events: all;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.06s;
+}
+.kb-bk:active { background: #4a44cc; }
+.kb-bk .kb-deg {
+  font-size: clamp(6px, 1.4vw, 8px);
+  color: #777;
+  line-height: 1;
+}
+
+.kb-bk.kb-root { background: #1a4a44; border-color: var(--accent2); }
+.kb-bk.kb-root .kb-deg { color: var(--accent2); }
+
+.kb-bk.kb-lit  { background: #4a44aa; border-color: var(--accent); }
+.kb-bk.kb-lit  .kb-deg { color: #ccc; }
+
+/* ═══════════════════════════
+   パッドエリア（左右分割）
+═══════════════════════════ */
+.pad-area {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  padding: 8px 14px 12px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── 左：修飾パネル ── */
+.modifier-panel {
+  width: 36%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.mod-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+.mod-section-label {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+.mod-chips {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+}
+
+.chip {
+  flex: 1;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: clamp(12px, 3.2vw, 15px);
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  transition: background 0.08s, border-color 0.08s, color 0.08s, transform 0.05s;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip:active { transform: scale(0.93); }
+
+.chip.on-q {
+  border-color: var(--accent2);
+  color: var(--accent2);
+  background: rgba(78, 205, 196, 0.12);
+}
+.chip.on {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(124, 106, 247, 0.13);
+}
+
+.mod-divider {
+  height: 1px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* ── 右：コードグリッド ── */
+.chord-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 7px;
+  min-height: 0;
+}
+
+.cbtn {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 0;
+  transition: background 0.07s, transform 0.05s, box-shadow 0.07s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.cbtn:active { transform: scale(0.94); }
+
+.cbtn-maj { border-color: #5a54aa; }
+.cbtn-min { border-color: #3a9090; }
+.cbtn-dim { border-color: #aa6040; }
+
+.cbtn.playing {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 14px rgba(124, 106, 247, 0.45);
+}
+
+.cbtn-num {
+  font-size: clamp(18px, 5vw, 28px);
+  font-weight: 700;
+  line-height: 1;
+  font-family: 'Georgia', 'Times New Roman', serif;
+}
+.cbtn-name {
+  font-size: clamp(9px, 2.2vw, 12px);
+  color: var(--muted);
+  line-height: 1;
+}
+
+.cbtn-maj .cbtn-num { color: var(--maj-color); }
+.cbtn-min .cbtn-num { color: var(--min-color); }
+.cbtn-dim .cbtn-num { color: var(--dim-color); }
+.cbtn.playing .cbtn-num  { color: #fff; }
+.cbtn.playing .cbtn-name { color: rgba(255,255,255,0.75); }
+
+/* プレースホルダー */
+.cbtn-placeholder {
+  opacity: 0.25;
+  border-style: dashed;
+  pointer-events: none;
+  cursor: default;
+}
+
+/* ═══════════════════════════
+   フッター
+═══════════════════════════ */
+footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+footer .hint {
+  font-size: 10px;
+  color: var(--muted);
+}
+footer .latency {
+  font-size: 10px;
+  color: var(--accent2);
+  font-family: monospace;
+}
+
+/* ═══════════════════════════
+   レスポンシブ
+═══════════════════════════ */
+@media (min-width: 600px) {
+  header, .kb-section, .pad-area, footer {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  :root {
+    --kb-height:    90px;
+    --kb-bk-height: 57px;
+  }
+}
+
+@media (min-width: 900px) {
+  header, .kb-section, .pad-area, footer {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  :root {
+    --kb-height:    100px;
+    --kb-bk-height: 63px;
+  }
+  .chord-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+  }
+  .modifier-panel {
+    width: 32%;
+  }
+}

@@ -1,0 +1,104 @@
+'use strict';
+
+// スケール各度数のルートからの半音数（長調）
+const DEGREE_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
+
+// 長調における各度数のデフォルトクオリティ
+const DEGREE_QUALITY = ['M', 'm', 'm', 'M', 'M', 'm', 'dim'];
+
+// 度数ラベル
+const DEGREE_LABELS = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
+
+// 音名（C=0）
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+// クオリティ別インターバル [ルート, 3度, 5度]
+const QUALITY_INTERVALS = {
+  M:    [0, 4, 7],
+  m:    [0, 3, 7],
+  sus4: [0, 5, 7],
+  aug:  [0, 4, 8],
+  dim:  [0, 3, 6],
+};
+
+// Scaleモード時の各度数の7th（ルートからの半音数）
+// I=Maj7, ii=m7, iii=m7, IV=Maj7, V=dom7, vi=m7, vii°=half-dim(m7)
+const SCALE_7TH = [11, 10, 10, 11, 10, 10, 10];
+
+// クオリティ固定時の7th
+const QUALITY_7TH = { M: 11, m: 10, sus4: 10, aug: 10, dim: 9 };
+
+// テンション半音数（ルートから）
+const TENSION_SEMITONES = { '9': 14, '11': 17, '13': 21 };
+
+function resolveQuality(degree, quality) {
+  return quality === 'Scale' ? DEGREE_QUALITY[degree] : quality;
+}
+
+/**
+ * コードのMIDIノート配列を返す
+ * @param {number} degree   0-6 (I=0 … vii°=6)
+ * @param {string} quality  'Scale'|'M'|'m'|'sus4'|'aug'|'dim'
+ * @param {string} tension  'none'|'7'|'9'|'11'|'13'
+ * @param {number} keyOffset キーのルート半音オフセット (C=0, D=2, …)
+ * @returns {number[]} MIDIノート番号の配列
+ */
+function getChordNotes(degree, quality, tension, keyOffset) {
+  const resolvedQ = resolveQuality(degree, quality);
+  const degSemitone = DEGREE_SEMITONES[degree];
+
+  // ルートを C3(48)〜B3(59) に収める
+  let rootMidi = 48 + keyOffset + degSemitone;
+  while (rootMidi > 59) rootMidi -= 12;
+  while (rootMidi < 48) rootMidi += 12;
+
+  const notes = QUALITY_INTERVALS[resolvedQ].map(i => rootMidi + i);
+
+  if (tension === '7') {
+    const seventh = quality === 'Scale'
+      ? SCALE_7TH[degree]
+      : QUALITY_7TH[resolvedQ];
+    notes.push(rootMidi + seventh);
+  } else if (tension !== 'none') {
+    notes.push(rootMidi + TENSION_SEMITONES[tension]);
+  }
+
+  return notes;
+}
+
+/**
+ * コード名文字列を返す（ボタンのサブラベル用）
+ */
+function getChordName(degree, quality, tension, keyOffset) {
+  const resolvedQ = resolveQuality(degree, quality);
+  const rootSemitone = ((keyOffset + DEGREE_SEMITONES[degree]) % 12 + 12) % 12;
+  const root = NOTE_NAMES[rootSemitone];
+
+  let name = root;
+
+  // クオリティサフィックス
+  if (resolvedQ === 'm')    name += 'm';
+  else if (resolvedQ === 'aug')  name += 'aug';
+  else if (resolvedQ === 'dim')  name += 'dim';
+
+  // テンション
+  if (tension === '7') {
+    if (resolvedQ === 'sus4') {
+      name += '7sus4';
+    } else if (resolvedQ === 'M') {
+      const isMaj7 = quality === 'Scale' && SCALE_7TH[degree] === 11;
+      name += isMaj7 ? 'maj7' : '7';
+    } else if (resolvedQ === 'dim') {
+      name += '7';
+    } else {
+      name += '7';
+    }
+  } else if (tension === 'none') {
+    if (resolvedQ === 'sus4') name += 'sus4';
+  } else {
+    if (resolvedQ === 'sus4') name += 'sus4';
+    name += `add${tension}`;
+  }
+
+  return name;
+}
