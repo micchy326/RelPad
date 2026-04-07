@@ -26,6 +26,9 @@ html, body {
   overscroll-behavior: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 body {
@@ -136,7 +139,29 @@ input[type=range]::-moz-range-thumb {
   font-size: 10px;
   color: var(--muted);
   letter-spacing: 0.08em;
+  margin-bottom: 0px;
+}
+
+.kb-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
   margin-bottom: 5px;
+}
+
+.apply-key-btn {
+  background: #ea4335;
+  color: #fff;
+  border: none;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.apply-key-btn:active {
+  background: #d33426;
 }
 
 #keyboard {
@@ -181,6 +206,9 @@ input[type=range]::-moz-range-thumb {
 .kb-wk.kb-lit  { background: #b8b2f5; border-color: var(--accent); }
 .kb-wk.kb-lit  .kb-deg { color: #3a34aa; }
 
+.kb-wk.kb-target { background: #ffcccc; border-color: #ea4335; }
+.kb-wk.kb-target .kb-deg { color: #cc0000; }
+
 /* 黒鍵オーバーレイ */
 .kb-black-overlay {
   position: absolute;
@@ -221,6 +249,9 @@ input[type=range]::-moz-range-thumb {
 
 .kb-bk.kb-lit  { background: #4a44aa; border-color: var(--accent); }
 .kb-bk.kb-lit  .kb-deg { color: #ccc; }
+
+.kb-bk.kb-target { background: #882222; border-color: #ea4335; }
+.kb-bk.kb-target .kb-deg { color: #ff9999; }
 
 /* ═══════════════════════════
    パッドエリア（左右分割）

@@ -20,6 +20,7 @@ class Keyboard {
     this.keyOffset = 0;       // キーのルート半音オフセット (C=0, G=7 …)
     this.displayMode = 'degree'; // 'degree' | 'note'
     this.litMidiClasses = new Set();
+    this.targetKeySemitone = null;
     this._keys = [];
     this._render();
   }
@@ -27,6 +28,7 @@ class Keyboard {
   /** キー変更 — 鍵盤を再描画してルートをドの位置に */
   setKey(keyOffset) {
     this.keyOffset = ((keyOffset % 12) + 12) % 12;
+    this.targetKeySemitone = null;
     this._render(); // スタートMIDIが変わるので全体を再描画
   }
 
@@ -44,6 +46,11 @@ class Keyboard {
 
   clearHighlight() {
     this.litMidiClasses = new Set();
+    this._applyHighlight();
+  }
+
+  setTargetKey(semitone) {
+    this.targetKeySemitone = semitone;
     this._applyHighlight();
   }
 
@@ -135,9 +142,11 @@ class Keyboard {
   _applyHighlight() {
     const rootSemitone = this.keyOffset;
     for (const key of this._keys) {
-      key.el.classList.remove('kb-lit', 'kb-root');
+      key.el.classList.remove('kb-lit', 'kb-root', 'kb-target');
       if (this.litMidiClasses.has(key.semitone)) {
         key.el.classList.add('kb-lit');
+      } else if (this.targetKeySemitone === key.semitone) {
+        key.el.classList.add('kb-target');
       } else if (key.semitone === rootSemitone) {
         key.el.classList.add('kb-root');
       }

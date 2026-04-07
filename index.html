@@ -47,7 +47,10 @@
 
 <!-- 鍵盤（キー確認用） -->
 <div class="kb-section">
-  <div class="kb-label">キー確認</div>
+  <div class="kb-header">
+    <div class="kb-label">キー確認</div>
+    <button id="applyKeyBtn" class="apply-key-btn" style="display: none;">キー適用</button>
+  </div>
   <div id="keyboard"></div>
 </div>
 
@@ -60,7 +63,6 @@
     <div class="mod-section">
       <span class="mod-section-label">クオリティ</span>
       <div class="mod-chips">
-        <div class="chip on-q" data-quality="Scale">Scale</div>
         <div class="chip" data-quality="M">M</div>
         <div class="chip" data-quality="m">m</div>
         <div class="chip" data-quality="sus4">sus4</div>
@@ -74,8 +76,10 @@
     <div class="mod-section">
       <span class="mod-section-label">テンション</span>
       <div class="mod-chips">
-        <div class="chip on" data-tension="none">なし</div>
-        <div class="chip" data-tension="7">7</div>
+        <div style="display: flex; gap: 5px; flex: 1; min-height: 0;">
+          <div class="chip" data-tension="7">7</div>
+          <div id="seventhToggle" class="chip toggle-btn" style="font-size: clamp(10px, 2.5vw, 12px); flex: 1.2;">3和音</div>
+        </div>
         <div class="chip" data-tension="9">9</div>
         <div class="chip" data-tension="11">11</div>
         <div class="chip" data-tension="13">13</div>

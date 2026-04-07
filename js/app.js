@@ -12,11 +12,33 @@ const state = {
   timbre:      'piano',
   volume:      0.7,
   displayMode: 'degree',
+  isSeventh:   false,
 };
+
+function getEffectiveTension() {
+  if (state.isSeventh) {
+    if (state.tension === 'none') return '7';
+    if (state.tension === '7') return 'none';
+  }
+  return state.tension;
+}
 
 const synth = new Synth();
 let keyboard;
 let currentDegree = null;
+let tappedKeyOffset = null;
+
+function updateQualityUI() {
+  document.querySelectorAll('[data-quality]').forEach(c =>
+    c.classList.toggle('on-q', c.dataset.quality === state.quality)
+  );
+}
+
+function updateTensionUI() {
+  document.querySelectorAll('[data-tension]').forEach(c =>
+    c.classList.toggle('on', c.dataset.tension === state.tension)
+  );
+}
 
 // ──────── 初期化 ────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -69,29 +91,49 @@ function bindEvents() {
     });
   });
 
-  // クオリティ chip
+  // クオリティ chip (同時押し前提のモメンタリー動作)
   document.querySelectorAll('[data-quality]').forEach(chip => {
-    chip.addEventListener('click', () => {
+    chip.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      chip.setPointerCapture(e.pointerId);
       state.quality = chip.dataset.quality;
-      document.querySelectorAll('[data-quality]').forEach(c =>
-        c.classList.toggle('on-q', c.dataset.quality === state.quality)
-      );
+      updateQualityUI();
       updateAllChordLabels();
     });
+    const release = (e) => {
+      e.preventDefault();
+      if (state.quality === chip.dataset.quality) {
+        state.quality = 'Scale';
+        updateQualityUI();
+        updateAllChordLabels();
+      }
+    };
+    chip.addEventListener('pointerup', release);
+    chip.addEventListener('pointercancel', release);
   });
 
-  // テンション chip
+  // テンション chip (同時押し前提のモメンタリー動作)
   document.querySelectorAll('[data-tension]').forEach(chip => {
-    chip.addEventListener('click', () => {
+    chip.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      chip.setPointerCapture(e.pointerId);
       state.tension = chip.dataset.tension;
-      document.querySelectorAll('[data-tension]').forEach(c =>
-        c.classList.toggle('on', c.dataset.tension === state.tension)
-      );
+      updateTensionUI();
       updateAllChordLabels();
     });
+    const release = (e) => {
+      e.preventDefault();
+      if (state.tension === chip.dataset.tension) {
+        state.tension = 'none';
+        updateTensionUI();
+        updateAllChordLabels();
+      }
+    };
+    chip.addEventListener('pointerup', release);
+    chip.addEventListener('pointercancel', release);
   });
 
-  // 鍵盤タップ — 単音再生
+  // 鍵盤タップ — 単音再生＆対象キー設定
   document.getElementById('keyboard').addEventListener('pointerdown', async e => {
     const key = e.target.closest('[data-midi]');
     if (!key) return;
@@ -99,7 +141,39 @@ function bindEvents() {
     await synth.ensureReady();
     synth.timbre = state.timbre;
     synth.volume = state.volume;
-    synth.playNote(parseInt(key.dataset.midi, 10));
+    const midi = parseInt(key.dataset.midi, 10);
+    synth.playNote(midi);
+
+    tappedKeyOffset = midi % 12;
+    keyboard.setTargetKey(tappedKeyOffset);
+    
+    const applyBtn = document.getElementById('applyKeyBtn');
+    applyBtn.style.display = 'inline-block';
+    applyBtn.textContent = `キーを ${KEY_LABELS[tappedKeyOffset]} に変更`;
+  });
+
+  // 3和音/4和音 トグル
+  const seventhToggle = document.getElementById('seventhToggle');
+  if (seventhToggle) {
+    seventhToggle.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      state.isSeventh = !state.isSeventh;
+      // UI更新
+      seventhToggle.textContent = state.isSeventh ? '4和音' : '3和音';
+      seventhToggle.classList.toggle('on', state.isSeventh);
+      updateAllChordLabels();
+    });
+  }
+
+  // キー適用ボタン機能
+  document.getElementById('applyKeyBtn').addEventListener('click', () => {
+    if (tappedKeyOffset === null) return;
+    state.keyOffset = tappedKeyOffset;
+    document.getElementById('keySelect').value = state.keyOffset;
+    keyboard.setKey(state.keyOffset);
+    updateAllChordLabels();
+    document.getElementById('applyKeyBtn').style.display = 'none';
+    tappedKeyOffset = null;
   });
 
   // コードボタン — pointerdown で最速発火
@@ -123,7 +197,8 @@ async function triggerChord(btn) {
   synth.timbre = state.timbre;
   synth.volume  = state.volume;
 
-  const notes = getChordNotes(degree, state.quality, state.tension, state.keyOffset);
+  const effTension = getEffectiveTension();
+  const notes = getChordNotes(degree, state.quality, effTension, state.keyOffset);
   synth.playChord(notes);
   keyboard.highlight(notes);
 
@@ -140,11 +215,12 @@ async function triggerChord(btn) {
 
 // ──────── ラベル更新 ────────
 function updateAllChordLabels() {
+  const effTension = getEffectiveTension();
   document.querySelectorAll('[data-degree]').forEach(btn => {
     const degree = parseInt(btn.dataset.degree, 10);
     const nameEl = btn.querySelector('.cbtn-name');
     if (nameEl) {
-      nameEl.textContent = getChordName(degree, state.quality, state.tension, state.keyOffset);
+      nameEl.textContent = getChordName(degree, state.quality, effTension, state.keyOffset);
     }
     // デフォルトクオリティに合わせてボーダー色クラスを更新
     btn.classList.remove('cbtn-maj', 'cbtn-min', 'cbtn-dim');
