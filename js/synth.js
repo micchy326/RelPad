@@ -156,7 +156,7 @@ class Synth {
     const now = this.ctx.currentTime;
     this._stopVoices(this._singleNoteVoices, now);
     this._singleNoteVoices = [];
-    const v = this._voice(midi, 0.7, now);
+    const v = this._voice(midi, 0.78, now); // コード(0.65)より20%増し
     if (v) this._singleNoteVoices.push(v);
   }
 
