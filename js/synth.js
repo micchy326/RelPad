@@ -8,6 +8,7 @@ class Synth {
     this.timbre = 'piano';
     this._volume = 0.7;
     this._activeGains = [];
+    this._singleNoteGains = [];
   }
 
   async init() {
@@ -61,12 +62,24 @@ class Synth {
     else if (this.ctx.state === 'suspended') await this.ctx.resume();
   }
 
-  /** 単音再生（鍵盤タップ用。既存コードは止めない） */
+  /** 単音再生（鍵盤タップ用。和音にならないように前の音を消す） */
   playNote(midi) {
     if (!this.ctx) return;
-    const freq = 440 * Math.pow(2, (midi - 69) / 12);
     const now = this.ctx.currentTime;
-    this._playNote(freq, 0.65, now);
+
+    // 前の単音をフェードアウトして音がつながらないようにする
+    for (const g of this._singleNoteGains) {
+      try {
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(g.gain.value, now);
+        g.gain.setTargetAtTime(0, now, 0.04);
+      } catch (e) {}
+    }
+    this._singleNoteGains = [];
+
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const outGain = this._playNote(freq, 0.65, now);
+    if (outGain) this._singleNoteGains.push(outGain);
   }
 
   playChord(midiNotes) {
@@ -77,8 +90,11 @@ class Synth {
 
     // 前のコードをすばやくフェードアウト
     for (const g of this._activeGains) {
-      g.gain.cancelScheduledValues(now);
-      g.gain.setTargetAtTime(0, now, 0.04);
+      try {
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(g.gain.value, now);
+        g.gain.setTargetAtTime(0, now, 0.04);
+      } catch (e) {}
     }
     this._activeGains = [];
 
@@ -146,7 +162,7 @@ class Synth {
     outGain.connect(this.masterGain);
 
     const ws = ctx.createWaveShaper();
-    ws.curve = this._distCurve(25);
+    ws.curve = this._getDistCurve(25);
     ws.oversample = '2x';
 
     const filt = ctx.createBiquadFilter();
@@ -178,57 +194,62 @@ class Synth {
     return outGain;
   }
 
-  // ──────── アコースティックギター：Karplus-Strong ────────
+  // ──────── アコースティックギター：減算合成による安定したシミュレーション ────────
   _acousticGuitar(freq, velocity, time) {
     const ctx = this.ctx;
-    const period = 1 / freq;
-
-    // ノイズバースト（弦を弾く音）
-    const noiseLen = Math.max(Math.ceil(period * ctx.sampleRate * 4), 256);
-    const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
-    const nd = noiseBuf.getChannelData(0);
-    for (let i = 0; i < noiseLen; i++) nd[i] = (Math.random() * 2 - 1) * velocity;
-
-    const source = ctx.createBufferSource();
-    source.buffer = noiseBuf;
-
-    // KSフィードバックループ: delay → lpFilt → fbGain → delay
-    const delay = ctx.createDelay(0.1);
-    delay.delayTime.value = period;
-
-    const fbGain = ctx.createGain();
-    fbGain.gain.value = 0.991;
-
-    const lpFilt = ctx.createBiquadFilter();
-    lpFilt.type = 'lowpass';
-    lpFilt.frequency.value = freq * 2.8;
-
-    delay.connect(lpFilt);
-    lpFilt.connect(fbGain);
-    fbGain.connect(delay);
-
+    
     const outGain = ctx.createGain();
-    outGain.gain.setValueAtTime(1.0, time);
-    outGain.gain.exponentialRampToValueAtTime(0.001, time + 3.5);
+    outGain.gain.setValueAtTime(0, time);
+    outGain.gain.linearRampToValueAtTime(velocity, time + 0.005);
+    outGain.gain.exponentialRampToValueAtTime(0.001, time + 3.0);
     outGain.connect(this.masterGain);
     outGain.connect(this.reverb);
 
-    source.connect(delay);
-    delay.connect(outGain);
+    // 弦の倍音構成に近いオシレーター
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.value = freq;
 
-    source.start(time);
-    source.stop(time + period * 4 + 0.01);
+    // ピックが当たるアタック感と高域の減衰シミュレーション
+    const filt = ctx.createBiquadFilter();
+    filt.type = 'lowpass';
+    filt.Q.value = 1.2;
+    // アタック時に開き、急速に閉じる
+    filt.frequency.setValueAtTime(Math.min(freq * 8, 10000), time);
+    filt.frequency.exponentialRampToValueAtTime(freq * 1.5, time + 0.3);
+    filt.frequency.exponentialRampToValueAtTime(freq * 0.8, time + 2.0);
+
+    osc.connect(filt);
+    filt.connect(outGain);
+    
+    // 少しボディの鳴りを足すためのもう１つのオシレーター（基音強調）
+    const oscSub = ctx.createOscillator();
+    oscSub.type = 'sine';
+    oscSub.frequency.value = freq;
+    
+    const subGain = ctx.createGain();
+    subGain.gain.value = 0.5;
+    oscSub.connect(subGain);
+    subGain.connect(outGain);
+
+    osc.start(time);
+    oscSub.start(time);
+    osc.stop(time + 3.1);
+    oscSub.stop(time + 3.1);
 
     return outGain;
   }
 
-  _distCurve(amount) {
-    const n = 256;
-    const curve = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      const x = (i * 2) / n - 1;
-      curve[i] = (Math.PI + amount) * x / (Math.PI + amount * Math.abs(x));
+  _getDistCurve(amount) {
+    if (!this._distCurveCache) {
+      const n = 256;
+      const curve = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = (Math.PI + amount) * x / (Math.PI + amount * Math.abs(x));
+      }
+      this._distCurveCache = curve;
     }
-    return curve;
+    return this._distCurveCache;
   }
 }
