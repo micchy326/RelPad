@@ -218,9 +218,19 @@ function updateAllChordLabels() {
   const effTension = getEffectiveTension();
   document.querySelectorAll('[data-degree]').forEach(btn => {
     const degree = parseInt(btn.dataset.degree, 10);
+    const numEl = btn.querySelector('.cbtn-num');
     const nameEl = btn.querySelector('.cbtn-name');
+    
+    if (numEl) {
+      const dName = getDegreeName(degree, state.quality, effTension);
+      numEl.textContent = dName;
+      numEl.classList.toggle('long-text', dName.length > 5);
+      numEl.classList.toggle('extra-long-text', dName.length > 8);
+    }
     if (nameEl) {
-      nameEl.textContent = getChordName(degree, state.quality, effTension, state.keyOffset);
+      const cName = getChordName(degree, state.quality, effTension, state.keyOffset);
+      nameEl.textContent = cName;
+      nameEl.classList.toggle('long-text', cName.length > 8);
     }
     // デフォルトクオリティに合わせてボーダー色クラスを更新
     btn.classList.remove('cbtn-maj', 'cbtn-min', 'cbtn-dim');

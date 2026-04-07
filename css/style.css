@@ -354,6 +354,8 @@ input[type=range]::-moz-range-thumb {
   justify-content: center;
   gap: 1px;
   min-height: 0;
+  overflow: hidden; /* サイズを固定 */
+  white-space: nowrap;
   transition: background 0.07s, transform 0.05s, box-shadow 0.07s;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -375,12 +377,20 @@ input[type=range]::-moz-range-thumb {
   font-weight: 700;
   line-height: 1;
   font-family: 'Georgia', 'Times New Roman', serif;
+  transition: font-size 0.1s;
 }
+.cbtn-num.long-text { font-size: clamp(14px, 4vw, 20px); }
+.cbtn-num.extra-long-text { font-size: clamp(10px, 3vw, 15px); }
+
 .cbtn-name {
   font-size: clamp(9px, 2.2vw, 12px);
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--muted);
   line-height: 1;
 }
+.cbtn-name.long-text { font-size: clamp(7px, 1.8vw, 9px); }
 
 .cbtn-maj .cbtn-num { color: var(--maj-color); }
 .cbtn-min .cbtn-num { color: var(--min-color); }

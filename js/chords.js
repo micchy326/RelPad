@@ -81,32 +81,53 @@ function getChordName(degree, quality, tension, keyOffset) {
   const resolvedQ = resolveQuality(degree, quality);
   const rootSemitone = ((keyOffset + DEGREE_SEMITONES[degree]) % 12 + 12) % 12;
   const root = NOTE_NAMES[rootSemitone];
+  return root + _getChordSuffix(degree, quality, resolvedQ, tension);
+}
 
-  let name = root;
+/**
+ * 度数表記のコード名を返す (I, ii7, Isus4 など)
+ */
+function getDegreeName(degree, quality, tension) {
+  const resolvedQ = resolveQuality(degree, quality);
+  let base = DEGREE_LABELS[degree];
+  
+  // デフォルトが vii° などの場合、サフィックスが重複しないように調整
+  if (base.endsWith('°') && resolvedQ === 'dim') {
+      base = base.slice(0, -1);
+  }
+  
+  return base + _getChordSuffix(degree, quality, resolvedQ, tension);
+}
 
+/**
+ * コードの修飾部分（サフィックス）を計算する内部関数
+ */
+function _getChordSuffix(degree, quality, resolvedQ, tension) {
+  let suffix = '';
+  
   // クオリティサフィックス
-  if (resolvedQ === 'm')    name += 'm';
-  else if (resolvedQ === 'aug')  name += 'aug';
-  else if (resolvedQ === 'dim')  name += 'dim';
+  if (resolvedQ === 'm')    suffix += 'm';
+  else if (resolvedQ === 'aug')  suffix += 'aug';
+  else if (resolvedQ === 'dim')  suffix += 'dim';
 
   // テンション
   if (tension === '7') {
     if (resolvedQ === 'sus4') {
-      name += '7sus4';
+      suffix += '7sus4';
     } else if (resolvedQ === 'M') {
       const isMaj7 = quality === 'Scale' && SCALE_7TH[degree] === 11;
-      name += isMaj7 ? 'maj7' : '7';
+      suffix += isMaj7 ? 'maj7' : '7';
     } else if (resolvedQ === 'dim') {
-      name += '7';
+      suffix += '7';
     } else {
-      name += '7';
+      suffix += '7';
     }
   } else if (tension === 'none') {
-    if (resolvedQ === 'sus4') name += 'sus4';
+    if (resolvedQ === 'sus4') suffix += 'sus4';
   } else {
-    if (resolvedQ === 'sus4') name += 'sus4';
-    name += `add${tension}`;
+    if (resolvedQ === 'sus4') suffix += 'sus4';
+    suffix += `add${tension}`;
   }
-
-  return name;
+  
+  return suffix;
 }

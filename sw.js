@@ -1,4 +1,5 @@
 const CACHE = 'relpad-v1';
+const SOUNDFONT_CACHE = 'relpad-soundfonts';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +9,8 @@ const ASSETS = [
   './js/keyboard.js',
   './js/app.js',
   './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
 ];
 
 self.addEventListener('install', e => {
@@ -20,14 +23,31 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => k !== CACHE && k !== SOUNDFONT_CACHE).map(k => caches.delete(k)))
     )
   );
   self.clients.claim();
 });
 
 self.addEventListener('fetch', e => {
-  e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request))
-  );
+  const url = e.request.url;
+  
+  // 音源ファイルのキャッシュ（外部ドメイン）
+  if (url.includes('gleitz.github.io')) {
+    e.respondWith(
+      caches.open(SOUNDFONT_CACHE).then(cache => {
+        return cache.match(e.request).then(res => {
+          return res || fetch(e.request).then(netRes => {
+            cache.put(e.request, netRes.clone());
+            return netRes;
+          });
+        });
+      })
+    );
+  } else {
+    // ローカルアセットのキャッシュ
+    e.respondWith(
+      caches.match(e.request).then(cached => cached || fetch(e.request))
+    );
+  }
 });
