@@ -47,12 +47,19 @@ function getChordNotes(degree, quality, tension, keyOffset) {
   const resolvedQ = resolveQuality(degree, quality);
   const degSemitone = DEGREE_SEMITONES[degree];
 
-  // ルートを C3(48)〜B3(59) に収める
-  let rootMidi = 48 + keyOffset + degSemitone;
-  while (rootMidi > 59) rootMidi -= 12;
-  while (rootMidi < 48) rootMidi += 12;
+  // クランプなし: キー内で I→vii° が自然に昇順になる
+  // keyOffset(0-11) + degSemitone(0-11) → rootMidi は 48〜70 の範囲
+  const rootMidi = 48 + keyOffset + degSemitone;
 
-  const notes = QUALITY_INTERVALS[resolvedQ].map(i => rootMidi + i);
+  const intervals = QUALITY_INTERVALS[resolvedQ];
+
+  // バスノート(1オクターブ下) + トライアド
+  const notes = [
+    rootMidi - 12,           // bass
+    rootMidi,                // root
+    rootMidi + intervals[1], // 3rd
+    rootMidi + intervals[2], // 5th
+  ];
 
   if (tension === '7') {
     const seventh = quality === 'Scale'
@@ -63,7 +70,8 @@ function getChordNotes(degree, quality, tension, keyOffset) {
     notes.push(rootMidi + TENSION_SEMITONES[tension]);
   }
 
-  return notes;
+  // 低音から高音へソート（ギタースラムの自然な順序）
+  return notes.sort((a, b) => a - b);
 }
 
 /**
