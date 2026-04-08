@@ -1,18 +1,18 @@
 'use strict';
 
 // ──────── キー名リスト ────────
-const KEY_NAMES  = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const KEY_LABELS = ['C','C#','D','E♭','E','F','F#','G','A♭','A','B♭','B'];
+const KEY_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const KEY_LABELS = ['C', 'C#', 'D', 'E♭', 'E', 'F', 'F#', 'G', 'A♭', 'A', 'B♭', 'B'];
 
 // ──────── アプリ状態 ────────
 const state = {
-  keyOffset:   0,       // 0=C … 11=B
-  quality:     'Scale',
-  tension:     'none',
-  timbre:      'piano',
-  volume:      0.7,
+  keyOffset: 0,       // 0=C … 11=B
+  quality: 'Scale',
+  tension: 'none',
+  timbre: 'piano',
+  volume: 0.7,
   displayMode: 'degree',
-  isSeventh:   false,
+  isSeventh: false,
 };
 
 function getEffectiveTension() {
@@ -43,6 +43,19 @@ function updateTensionUI() {
 // ──────── 初期化 ────────
 document.addEventListener('DOMContentLoaded', () => {
   keyboard = new Keyboard(document.getElementById('keyboard'));
+
+  // iPad用: 画面全体のダブルタップズームやスクロールを完全に禁止
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 1) e.preventDefault(); // マルチタップ拡大防止
+  }, { passive: false });
+
+  // 何もない場所でのダブルタップ拡大を防止
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) e.preventDefault();
+    lastTouchEnd = now;
+  }, { passive: false });
 
   buildKeySelect();
   updateAllChordLabels();
@@ -146,13 +159,13 @@ function bindEvents() {
     synth.volume = state.volume;
     const midi = parseInt(key.dataset.midi, 10);
     synth.playNote(midi);
-    
+
     // ダブルタップ拡大を防止
     key.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 
     tappedKeyOffset = midi % 12;
     keyboard.setTargetKey(tappedKeyOffset);
-    
+
     const applyBtn = document.getElementById('applyKeyBtn');
     applyBtn.style.display = 'inline-block';
     applyBtn.textContent = `キーを ${KEY_LABELS[tappedKeyOffset]} に変更`;
@@ -201,7 +214,7 @@ async function triggerChord(btn) {
   // AudioContext 初期化（初回 or resume）
   await synth.ensureReady();
   synth.timbre = state.timbre;
-  synth.volume  = state.volume;
+  synth.volume = state.volume;
 
   const effTension = getEffectiveTension();
   const notes = getChordNotes(degree, state.quality, effTension, state.keyOffset);
@@ -226,7 +239,7 @@ function updateAllChordLabels() {
     const degree = parseInt(btn.dataset.degree, 10);
     const numEl = btn.querySelector('.cbtn-num');
     const nameEl = btn.querySelector('.cbtn-name');
-    
+
     if (numEl) {
       const dName = getDegreeName(degree, state.quality, effTension);
       numEl.textContent = dName;

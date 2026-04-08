@@ -119,6 +119,7 @@ input[type=range]::-moz-range-thumb {
   padding: 4px 9px;
   cursor: pointer;
   transition: background 0.1s, color 0.1s;
+  touch-action: none;
 }
 .disp-btns button.on {
   background: var(--accent);
@@ -191,6 +192,7 @@ input[type=range]::-moz-range-thumb {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.06s;
+  touch-action: none;
 }
 .kb-wk:active { background: #c8c2f8; }
 .kb-wk .kb-deg {
@@ -236,6 +238,7 @@ input[type=range]::-moz-range-thumb {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.06s;
+  touch-action: none;
 }
 .kb-bk:active { background: #4a44cc; }
 .kb-bk .kb-deg {
