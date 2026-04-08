@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#1c1c2e">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -77,9 +76,9 @@
     <div class="mod-section">
       <span class="mod-section-label">テンション</span>
       <div class="mod-chips">
-        <div style="display: flex; gap: 5px; flex: 1; min-height: 0;">
+        <div class="tension-top-row">
           <div class="chip" data-tension="7">7th</div>
-          <div id="seventhToggle" class="chip toggle-btn" style="font-size: clamp(10px, 2.5vw, 12px); flex: 1.2;">3和音</div>
+          <div id="seventhToggle" class="chip toggle-btn">3和音</div>
         </div>
         <div class="chip" data-tension="9">9th</div>
         <div class="chip" data-tension="11">11th</div>
@@ -121,10 +120,10 @@
     </div>
     <!-- 転調サポートクラスター -->
     <div class="mod-cluster">
-      <div class="mod-btn" data-mod="1" title="半音上げ">+1</div>
       <div class="mod-btn" data-mod="-1" title="半音下げ">-1</div>
-      <div class="mod-btn" data-mod="7" title="ドミナント転調">↻5th</div>
+      <div class="mod-btn" data-mod="1" title="半音上げ">+1</div>
       <div class="mod-btn" data-mod="5" title="サブドミナント転調">↺4th</div>
+      <div class="mod-btn" data-mod="7" title="ドミナント転調">↻5th</div>
     </div>
   </div>
 
