@@ -153,15 +153,12 @@ function bindEvents() {
   document.getElementById('keyboard').addEventListener('pointerdown', async e => {
     const key = e.target.closest('[data-midi]');
     if (!key) return;
-    e.preventDefault();
+    // e.preventDefault(); // ← スクロールを許可するためにコメントアウト
     await synth.ensureReady();
     synth.timbre = state.timbre;
     synth.volume = state.volume;
     const midi = parseInt(key.dataset.midi, 10);
     synth.playNote(midi);
-
-    // ダブルタップ拡大を防止
-    key.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 
     tappedKeyOffset = midi % 12;
     keyboard.setTargetKey(tappedKeyOffset);
