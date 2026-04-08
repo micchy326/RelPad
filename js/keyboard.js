@@ -59,8 +59,8 @@ class Keyboard {
   _render() {
     // START_MIDIを12下げて、NUM_SEMIを48（4オクターブ）に。
     const START_MIDI = 36 + this.keyOffset;
-    const NUM_SEMI  = 48;
-    const TOTAL_WHITE = 28; // 4オクターブで28白鍵
+    const NUM_SEMI  = 53;   // CDEまで (4オクターブ +α)
+    const TOTAL_WHITE = 31; // 28 + 3 (CDE)
 
     this.container.innerHTML = '';
     this._keys = [];
