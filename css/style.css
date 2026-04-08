@@ -12,8 +12,8 @@
   --min-color: #5ecec6;
   --dim-color: #f7956a;
 
-  --kb-height:    90px;
-  --kb-bk-height: 58px;
+  --kb-height:    110px;
+  --kb-bk-height: 64px; /* わずかに短くして演奏性を向上 */
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -278,7 +278,7 @@ input[type=range]::-moz-range-thumb {
   display: flex;
   flex-direction: row;
   gap: 8px;
-  padding: 8px 14px 12px;
+  padding: 2px 14px 6px; /* 余白を削って鍵盤のスペースを確保 */
   overflow: hidden;
   min-height: 0;
 }
