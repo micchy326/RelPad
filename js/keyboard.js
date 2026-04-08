@@ -57,14 +57,17 @@ class Keyboard {
   // ────────────── private ──────────────
 
   _render() {
-    // キーのルートをドの位置に: keyOffset=0→C3(48), keyOffset=2→D3(50) …
-    // keyOffset は 0-11 なので START_MIDI は 48-59 に収まる
-    const START_MIDI = 48 + this.keyOffset;
-    const NUM_SEMI  = 24;
-    const TOTAL_WHITE = 14; // 2オクターブで必ず14白鍵
+    // START_MIDIを12下げて、NUM_SEMIを48（4オクターブ）に。
+    const START_MIDI = 36 + this.keyOffset;
+    const NUM_SEMI  = 48;
+    const TOTAL_WHITE = 28; // 4オクターブで28白鍵
 
     this.container.innerHTML = '';
     this._keys = [];
+
+    // スクロール可能な中身をまとめるコンテナ
+    const inner = document.createElement('div');
+    inner.className = 'kb-inner';
 
     const whiteRow = document.createElement('div');
     whiteRow.className = 'kb-white-row';
@@ -75,32 +78,40 @@ class Keyboard {
     let wIdx = 0; // 白鍵カウント
 
     for (let i = 0; i < NUM_SEMI; i++) {
-      const midi = START_MIDI + i;
-      const semitone = midi % 12;
-      // キーのルートからの度数で白/黒判定（スケール音=白鍵）
-      const intervalFromRoot = ((semitone - this.keyOffset) % 12 + 12) % 12;
-      const isWhite = WHITE_SEMITONES.has(intervalFromRoot);
-      const key = { midi, semitone, isWhite, el: null };
+        const midi = START_MIDI + i;
+        const semitone = midi % 12;
+        const intervalFromRoot = ((semitone - this.keyOffset) % 12 + 12) % 12;
+        const isWhite = WHITE_SEMITONES.has(intervalFromRoot);
+        const key = { midi, semitone, isWhite, el: null };
 
-      if (isWhite) {
-        const el = this._makeWhiteKey(midi);
-        whiteRow.appendChild(el);
-        key.el = el;
-        wIdx++;
-      } else {
-        const el = this._makeBlackKey(midi, wIdx, TOTAL_WHITE);
-        blackOverlay.appendChild(el);
-        key.el = el;
-      }
+        if (isWhite) {
+            const el = this._makeWhiteKey(midi);
+            whiteRow.appendChild(el);
+            key.el = el;
+            wIdx++;
+        } else {
+            const el = this._makeBlackKey(midi, wIdx, TOTAL_WHITE);
+            blackOverlay.appendChild(el);
+            key.el = el;
+        }
 
-      this._keys.push(key);
+        this._keys.push(key);
     }
 
-    this.container.appendChild(whiteRow);
-    this.container.appendChild(blackOverlay);
+    inner.appendChild(whiteRow);
+    inner.appendChild(blackOverlay);
+    this.container.appendChild(inner);
 
     this._updateLabels();
     this._applyHighlight();
+
+    // 描画後、中央付近（従来のオクターブ）へ自動スクロール
+    setTimeout(() => {
+        const scrollRange = this.container.scrollWidth - this.container.clientWidth;
+        if (scrollRange > 0) {
+            this.container.scrollLeft = scrollRange / 2;
+        }
+    }, 0);
   }
 
   _makeWhiteKey(midi) {

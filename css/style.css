@@ -12,8 +12,8 @@
   --min-color: #5ecec6;
   --dim-color: #f7956a;
 
-  --kb-height:    72px;
-  --kb-bk-height: 46px;
+  --kb-height:    90px;
+  --kb-bk-height: 58px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -168,7 +168,19 @@ input[type=range]::-moz-range-thumb {
 #keyboard {
   position: relative;
   width: 100%;
+  overflow-x: auto; /* 横スクロールを有効化 */
   user-select: none;
+  background: #1a1a2e;
+  scrollbar-width: none; /* スクロールバー自体は隠す（操作性は維持） */
+  -ms-overflow-style: none;
+}
+#keyboard::-webkit-scrollbar { display: none; }
+
+.kb-inner {
+  position: relative;
+  width: max-content;
+  display: flex;
+  flex-direction: column;
 }
 
 /* 白鍵列 */
@@ -179,7 +191,8 @@ input[type=range]::-moz-range-thumb {
 }
 
 .kb-wk {
-  flex: 1;
+  width: 42px; /* 白鍵の幅を少し広げて弾きやすく */
+  height: 100%;
   background: #dde1f0;
   border: 1px solid #aab;
   border-radius: 0 0 5px 5px;
@@ -188,7 +201,6 @@ input[type=range]::-moz-range-thumb {
   justify-content: flex-end;
   align-items: center;
   padding-bottom: 3px;
-  min-width: 0;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.06s;
@@ -215,15 +227,15 @@ input[type=range]::-moz-range-thumb {
 .kb-black-overlay {
   position: absolute;
   top: 0; left: 0;
-  width: 100%;
+  width: 100%; /* .kb-inner の幅に追従 */
   height: var(--kb-bk-height);
-  pointer-events: none; /* 黒鍵自身で個別に有効化 */
+  pointer-events: none;
 }
 
 .kb-bk {
-  --bk-half: calc(100% / 14 * 0.31);
+  --bk-half: 13px;
   position: absolute;
-  width: calc(100% / 14 * 0.62);
+  width: 26px; /* 黒鍵の幅も調整 */
   height: 100%;
   background: #1a1a2e;
   border: 1px solid #333;
@@ -438,10 +450,6 @@ footer .latency {
   header, .kb-section, .pad-area, footer {
     padding-left: 18px;
     padding-right: 18px;
-  }
-  :root {
-    --kb-height:    90px;
-    --kb-bk-height: 57px;
   }
 }
 
