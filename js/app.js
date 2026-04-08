@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let lastTouchEnd = 0;
   document.addEventListener('touchend', (e) => {
     const now = Date.now();
-    if (now - lastTouchEnd <= 300) e.preventDefault();
+    if (now - lastTouchEnd <= 500) e.preventDefault();
     lastTouchEnd = now;
   }, { passive: false });
 

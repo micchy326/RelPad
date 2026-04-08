@@ -173,7 +173,7 @@ input[type=range]::-moz-range-thumb {
   background: #1a1a2e;
   scrollbar-width: none; /* スクロールバー自体は隠す（操作性は維持） */
   -ms-overflow-style: none;
-  touch-action: pan-x; /* スライドを許可 */
+  touch-action: pan-x manipulation; /* スライドを許可しつつダブルタップズームを禁止 */
 }
 #keyboard::-webkit-scrollbar { display: none; }
 
@@ -182,7 +182,7 @@ input[type=range]::-moz-range-thumb {
   width: max-content;
   display: flex;
   flex-direction: column;
-  touch-action: pan-x;
+  touch-action: pan-x manipulation;
 }
 
 /* 白鍵列 */
@@ -206,7 +206,7 @@ input[type=range]::-moz-range-thumb {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.06s;
-  touch-action: pan-x;
+  touch-action: pan-x manipulation;
 }
 .kb-wk:active { background: #c8c2f8; }
 .kb-wk .kb-deg {
@@ -252,7 +252,7 @@ input[type=range]::-moz-range-thumb {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.06s;
-  touch-action: pan-x;
+  touch-action: pan-x manipulation;
 }
 .kb-bk:active { background: #4a44cc; }
 .kb-bk .kb-deg {
