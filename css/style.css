@@ -415,6 +415,33 @@ input[type=range]::-moz-range-thumb {
 .cbtn.playing .cbtn-num  { color: #fff; }
 .cbtn.playing .cbtn-name { color: rgba(255,255,255,0.75); }
 
+/* 転調サポートクラスター */
+.mod-cluster {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 5px;
+}
+.mod-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent2);
+  cursor: pointer;
+  transition: all 0.1s;
+  touch-action: none;
+}
+.mod-btn:active {
+  background: var(--accent2);
+  color: var(--bg);
+  transform: scale(0.93);
+}
+
 /* プレースホルダー */
 .cbtn-placeholder {
   opacity: 0.25;

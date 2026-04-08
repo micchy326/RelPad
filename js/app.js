@@ -192,6 +192,20 @@ function bindEvents() {
     tappedKeyOffset = null;
   });
 
+  // 転調サポート (Modulation Cluster)
+  document.querySelectorAll('[data-mod]').forEach(btn => {
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const diff = parseInt(btn.dataset.mod, 10);
+      state.keyOffset = ((state.keyOffset + diff) % 12 + 12) % 12;
+      
+      // UI更新
+      document.getElementById('keySelect').value = state.keyOffset;
+      keyboard.setKey(state.keyOffset);
+      updateAllChordLabels();
+    });
+  });
+
   // コードボタン — pointerdown で最速発火
   document.querySelectorAll('[data-degree]').forEach(btn => {
     btn.addEventListener('pointerdown', async e => {
