@@ -160,6 +160,7 @@ function bindEvents() {
     const midi = parseInt(key.dataset.midi, 10);
     synth.playNote(midi);
 
+    keyboard.clearHighlight(); // 和音の残り香を消す
     tappedKeyOffset = midi % 12;
     keyboard.setTargetKey(tappedKeyOffset);
 
