@@ -1,4 +1,4 @@
-const CACHE = 'relpad-v24';
+const CACHE = 'relpad-v25';
 const SOUNDFONT_CACHE = 'relpad-soundfonts';
 const ASSETS = [
   './',
@@ -15,9 +15,8 @@ const ASSETS = [
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(ASSETS))
+    caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', e => {

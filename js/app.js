@@ -225,8 +225,6 @@ async function triggerChord(btn) {
 
   // AudioContext 初期化（初回 or resume）
   await synth.ensureReady();
-  synth.timbre = state.timbre;
-  synth.volume = state.volume;
 
   const effTension = getEffectiveTension();
   const notes = getChordNotes(degree, state.quality, effTension, state.keyOffset);
@@ -265,7 +263,7 @@ function updateAllChordLabels() {
     }
     // デフォルトクオリティに合わせてボーダー色クラスを更新
     btn.classList.remove('cbtn-maj', 'cbtn-min', 'cbtn-dim');
-    const dq = DEGREE_QUALITY[degree - 1]; // chords.js は 0-indexed なので -1 が必要
+    const dq = DEGREE_QUALITY[degree];
     btn.classList.add(dq === 'M' ? 'cbtn-maj' : dq === 'm' ? 'cbtn-min' : 'cbtn-dim');
   });
 }
