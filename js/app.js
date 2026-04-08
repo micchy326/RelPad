@@ -110,6 +110,8 @@ function bindEvents() {
     };
     chip.addEventListener('pointerup', release);
     chip.addEventListener('pointercancel', release);
+    // ダブルタップでのズームをJSレベルでも防止
+    chip.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   });
 
   // テンション chip (同時押し前提のモメンタリー動作)
@@ -131,6 +133,7 @@ function bindEvents() {
     };
     chip.addEventListener('pointerup', release);
     chip.addEventListener('pointercancel', release);
+    chip.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   });
 
   // 鍵盤タップ — 単音再生＆対象キー設定
@@ -143,6 +146,9 @@ function bindEvents() {
     synth.volume = state.volume;
     const midi = parseInt(key.dataset.midi, 10);
     synth.playNote(midi);
+    
+    // ダブルタップ拡大を防止
+    key.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 
     tappedKeyOffset = midi % 12;
     keyboard.setTargetKey(tappedKeyOffset);
@@ -234,7 +240,7 @@ function updateAllChordLabels() {
     }
     // デフォルトクオリティに合わせてボーダー色クラスを更新
     btn.classList.remove('cbtn-maj', 'cbtn-min', 'cbtn-dim');
-    const dq = DEGREE_QUALITY[degree];
+    const dq = DEGREE_QUALITY[degree - 1]; // chords.js は 0-indexed なので -1 が必要
     btn.classList.add(dq === 'M' ? 'cbtn-maj' : dq === 'm' ? 'cbtn-min' : 'cbtn-dim');
   });
 }

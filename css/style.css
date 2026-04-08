@@ -24,7 +24,7 @@ html, body {
   color: var(--text);
   font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
   overscroll-behavior: none;
-  touch-action: manipulation;
+  touch-action: none; /* 全体で拡大・スクロールを禁止 */
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
@@ -358,7 +358,7 @@ input[type=range]::-moz-range-thumb {
   white-space: nowrap;
   transition: background 0.07s, transform 0.05s, box-shadow 0.07s;
   -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
+  touch-action: none; /* ダブルタップ拡大を防止 */
 }
 .cbtn:active { transform: scale(0.94); }
 
