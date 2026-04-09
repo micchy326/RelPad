@@ -46,12 +46,10 @@ function updateTensionUI() {
 document.addEventListener('DOMContentLoaded', () => {
   keyboard = new Keyboard(document.getElementById('keyboard'));
 
-  // iPad用: 画面全体のダブルタップズームやスクロールを完全に禁止
-  document.addEventListener('touchstart', (e) => {
-    if (e.touches.length > 1) e.preventDefault(); // マルチタップ拡大防止
-  }, { passive: false });
-
   // 何もない場所でのダブルタップ拡大を防止
+  // ※マルチタッチ拡大は viewport(user-scalable=no) と touch-action:none で抑制済み
+  // ※e.preventDefault() on touchstart でマルチタッチ防止していたが、
+  //   それが pointercancel を誘発して修飾チップが意図せず解除されるバグの原因だった
   let lastTouchEnd = 0;
   document.addEventListener('touchend', (e) => {
     const now = Date.now();
