@@ -129,6 +129,24 @@ input[type=range]::-moz-range-thumb {
   color: #fff;
 }
 
+/* 入れ替えボタン */
+.swap-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+  touch-action: none;
+  margin-left: 2px;
+}
+.swap-btn:active {
+  background: var(--accent);
+  color: #fff;
+}
+
 /* ═══════════════════════════
    鍵盤
 ═══════════════════════════ */
@@ -283,6 +301,9 @@ input[type=range]::-moz-range-thumb {
   padding: 2px 14px 6px; /* 余白を削って鍵盤のスペースを確保 */
   overflow: hidden;
   min-height: 0;
+}
+.pad-area.swapped {
+  flex-direction: row-reverse;
 }
 
 .chip.mute-chip.active {

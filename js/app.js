@@ -15,6 +15,7 @@ const state = {
   isSeventh: false,
   isParallelMinor: false,
   isMuted: false,
+  isLayoutSwapped: false,
 };
 
 function getEffectiveTension() {
@@ -173,6 +174,16 @@ function bindEvents() {
     muteBtn.addEventListener('touchstart', e => {
       if (e.cancelable) e.preventDefault();
     }, { passive: false });
+  }
+
+  // レイアウト入れ替え
+  const swapBtn = document.getElementById('swapLayoutBtn');
+  const padArea = document.querySelector('.pad-area');
+  if (swapBtn && padArea) {
+    swapBtn.addEventListener('click', () => {
+      state.isLayoutSwapped = !state.isLayoutSwapped;
+      padArea.classList.toggle('swapped', state.isLayoutSwapped);
+    });
   }
 
   // 鍵盤タップ — 単音再生＆対象キー設定

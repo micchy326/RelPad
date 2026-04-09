@@ -1,4 +1,4 @@
-const CACHE = 'relpad-v34';
+const CACHE = 'relpad-v35';
 const SOUNDFONT_CACHE = 'relpad-soundfonts';
 const ASSETS = [
   './',
