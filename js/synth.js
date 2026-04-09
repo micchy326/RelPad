@@ -5,6 +5,7 @@ class Synth {
     this.ctx = null;
     this.masterGain = null;
     this.reverb = null;
+    this.reverbGain = null;
     this._timbre = 'piano';
     this._volume = 0.7;
     
@@ -17,8 +18,10 @@ class Synth {
     this._instrMap = {
       'piano':   'acoustic_grand_piano',
       'eguitar': 'overdriven_guitar',
-      'aguitar': 'acoustic_guitar_steel'
+      'aguitar': 'acoustic_guitar_steel',
+      'eguitar_muted': 'electric_guitar_muted'
     };
+    this.isMuted = false;
   }
 
   async init() {
@@ -72,6 +75,7 @@ class Synth {
       convolver.connect(lp);
       lp.connect(reverbOut);
       reverbOut.connect(this.masterGain);
+      this.reverbGain = reverbOut;
       return convolver;
     } catch (e) { return null; }
   }
@@ -93,8 +97,10 @@ class Synth {
     if (!this.ctx) await this.init();
     else if (this.ctx.state === 'suspended') await this.ctx.resume();
     try {
+      const loads = [this._loadInstrument(this._timbre)];
+      if (this._timbre === 'eguitar') loads.push(this._loadInstrument('eguitar_muted'));
       await Promise.race([
-        this._loadInstrument(this._timbre),
+        Promise.all(loads),
         new Promise(resolve => setTimeout(resolve, 3000))
       ]);
     } catch (e) {}
@@ -173,32 +179,56 @@ class Synth {
   }
 
   _voice(midi, velocity, time) {
-    const internalName = this._instrMap[this._timbre];
+    let instrKey = this._timbre;
+    if (this.isMuted && this._timbre === 'eguitar') {
+      instrKey = 'eguitar_muted';
+    }
+    const internalName = this._instrMap[instrKey];
     const bank = this._samples[internalName];
     
     // 各楽器をさらに1.5倍ブースト (Piano: 5.0->7.5, Others: 3.8->5.7)
     const gainNormalization = (this._timbre === 'piano') ? 7.5 : 5.7;
     const effectiveVelocity = velocity * gainNormalization;
 
-    if (bank && bank[midi]) { return this._playSample(bank[midi], effectiveVelocity, time); }
+    if (bank && bank[midi]) { return this._playSample(bank[midi], effectiveVelocity, time, (instrKey === 'eguitar_muted')); }
     return this._playFallbackSynth(midi, effectiveVelocity, time);
   }
 
-  _playSample(buffer, velocity, time) {
+  stopAll(immediate = false) {
+    const now = this.ctx ? this.ctx.currentTime : performance.now() / 1000;
+    const fade = immediate ? 0.015 : 0.04;
+    this._stopVoices(this._activeVoices, now, fade);
+    this._stopVoices(this._singleNoteVoices, now, fade);
+    this._activeVoices = [];
+    this._singleNoteVoices = [];
+    
+    // リバーブの余韻も急峻に落とす
+    if (this.reverbGain) {
+      this.reverbGain.gain.cancelScheduledValues(now);
+      this.reverbGain.gain.setTargetAtTime(0, now, fade);
+      // しばらくして元の値(0.25)に戻す準備
+      this.reverbGain.gain.setTargetAtTime(0.25, now + 0.1, 0.2);
+    }
+  }
+
+  _playSample(buffer, velocity, time, isRealMuteSample = false) {
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
     const gainNode = this.ctx.createGain();
     gainNode.gain.setValueAtTime(0, time);
-    // アタックをわずかに緩めて(0.015s)クリッピングを防ぐ
-    gainNode.gain.linearRampToValueAtTime(velocity, time + 0.015);
-    const decay = (this._timbre === 'piano') ? 3.5 : 5.5;
-    gainNode.gain.exponentialRampToValueAtTime(0.001, time + decay);
+    // アタック (0.01s)
+    gainNode.gain.linearRampToValueAtTime(velocity, time + 0.01);
+    
+    // リリーズ/ディケイ
+    // 実ミュート音源の場合は音源自体の減衰を活かすため少し長めに設定
+    const releaseTime = isRealMuteSample ? 0.35 : (this.isMuted ? 0.12 : (this._timbre === 'piano' ? 1.2 : 1.5));
+    gainNode.gain.setTargetAtTime(0, time + 0.02, releaseTime);
     
     source.connect(gainNode);
     gainNode.connect(this.masterGain);
     if (this.reverb) gainNode.connect(this.reverb);
     source.start(time);
-    source.stop(time + decay + 0.1);
+    source.stop(time + (this.isMuted ? 1.5 : 8.0));
     return { source, gain: gainNode };
   }
 
@@ -209,8 +239,9 @@ class Synth {
     osc.frequency.value = freq;
     const gainNode = this.ctx.createGain();
     gainNode.gain.setValueAtTime(0, time);
-    gainNode.gain.linearRampToValueAtTime(velocity * 0.4, time + 0.02);
-    gainNode.gain.exponentialRampToValueAtTime(0.001, time + 2.0);
+    gainNode.gain.linearRampToValueAtTime(velocity * 0.4, time + 0.01);
+    const releaseTime = this.isMuted ? 0.1 : 0.6;
+    gainNode.gain.setTargetAtTime(0, time + 0.02, releaseTime);
     osc.connect(gainNode);
     gainNode.connect(this.masterGain);
     if (this.reverb) gainNode.connect(this.reverb);
@@ -218,13 +249,15 @@ class Synth {
     return { source: osc, gain: gainNode };
   }
 
-  _stopVoices(voices, time) {
+  _stopVoices(voices, time, fade = 0.05) {
     for (const v of voices) {
+      if (!v || !v.gain) continue;
       try {
-        v.gain.cancelScheduledValues(time);
-        v.gain.setValueAtTime(v.gain.value, time);
-        v.gain.setTargetAtTime(0, time, 0.05);
-        v.source.stop(time + 0.2);
+        const param = v.gain.gain; // GainNode.gain (AudioParam)
+        param.cancelScheduledValues(time);
+        param.setValueAtTime(param.value, time);
+        param.setTargetAtTime(0, time, 0.01); // 確実に消音
+        v.source.stop(time + 0.1);
       } catch(e) {}
     }
   }

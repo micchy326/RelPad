@@ -25,14 +25,22 @@ const QUALITY_INTERVALS = {
 // I=Maj7, ii=m7, iii=m7, IV=Maj7, V=dom7, vi=m7, vii°=half-dim(m7)
 const SCALE_7TH = [11, 10, 10, 11, 10, 10, 10];
 
+// 並行短調（自然短音階）
+const PAR_MINOR_SEMITONES = [0, 2, 3, 5, 7, 8, 10];
+const PAR_MINOR_QUALITY   = ['m', 'dim', 'M', 'm', 'm', 'M', 'M'];
+const PAR_MINOR_LABELS    = ['i', 'ii°', '♭III', 'iv', 'v', '♭VI', '♭VII'];
+// i=m7, ii°=half-dim, ♭III=maj7, iv=m7, v=m7, ♭VI=maj7, ♭VII=dom7
+const PAR_MINOR_7TH       = [10, 10, 11, 10, 10, 11, 10];
+
 // クオリティ固定時の7th
 const QUALITY_7TH = { M: 11, m: 10, sus4: 10, aug: 10, dim: 9 };
 
 // テンション半音数（ルートから）
 const TENSION_SEMITONES = { '9': 14, '11': 17, '13': 21 };
 
-function resolveQuality(degree, quality) {
-  return quality === 'Scale' ? DEGREE_QUALITY[degree] : quality;
+function resolveQuality(degree, quality, parMinor = false) {
+  if (quality !== 'Scale') return quality;
+  return parMinor ? PAR_MINOR_QUALITY[degree] : DEGREE_QUALITY[degree];
 }
 
 /**
@@ -43,66 +51,63 @@ function resolveQuality(degree, quality) {
  * @param {number} keyOffset キーのルート半音オフセット (C=0, D=2, …)
  * @returns {number[]} MIDIノート番号の配列
  */
-function getChordNotes(degree, quality, tension, keyOffset) {
-  const resolvedQ = resolveQuality(degree, quality);
-  const degSemitone = DEGREE_SEMITONES[degree];
+function getChordNotes(degree, quality, tension, keyOffset, parMinor = false) {
+  const semitones  = parMinor ? PAR_MINOR_SEMITONES : DEGREE_SEMITONES;
+  const scale7th   = parMinor ? PAR_MINOR_7TH : SCALE_7TH;
+  const resolvedQ  = resolveQuality(degree, quality, parMinor);
+  const degSemitone = semitones[degree];
 
-  // クランプなし: キー内で I→vii° が自然に昇順になる
-  // keyOffset(0-11) + degSemitone(0-11) → rootMidi は 48〜70 の範囲
   const rootMidi = 48 + keyOffset + degSemitone;
-
   const intervals = QUALITY_INTERVALS[resolvedQ];
 
   // バスノート(1オクターブ下) + トライアド
   const notes = [
-    rootMidi - 12,           // bass
-    rootMidi,                // root
-    rootMidi + intervals[1], // 3rd
-    rootMidi + intervals[2], // 5th
+    rootMidi - 12,
+    rootMidi,
+    rootMidi + intervals[1],
+    rootMidi + intervals[2],
   ];
 
   if (tension === '7') {
-    const seventh = quality === 'Scale'
-      ? SCALE_7TH[degree]
-      : QUALITY_7TH[resolvedQ];
+    const seventh = quality === 'Scale' ? scale7th[degree] : QUALITY_7TH[resolvedQ];
     notes.push(rootMidi + seventh);
   } else if (tension !== 'none') {
     notes.push(rootMidi + TENSION_SEMITONES[tension]);
   }
 
-  // 低音から高音へソート（ギタースラムの自然な順序）
   return notes.sort((a, b) => a - b);
 }
 
 /**
  * コード名文字列を返す（ボタンのサブラベル用）
  */
-function getChordName(degree, quality, tension, keyOffset) {
-  const resolvedQ = resolveQuality(degree, quality);
-  const rootSemitone = ((keyOffset + DEGREE_SEMITONES[degree]) % 12 + 12) % 12;
+function getChordName(degree, quality, tension, keyOffset, parMinor = false) {
+  const semitones = parMinor ? PAR_MINOR_SEMITONES : DEGREE_SEMITONES;
+  const resolvedQ = resolveQuality(degree, quality, parMinor);
+  const rootSemitone = ((keyOffset + semitones[degree]) % 12 + 12) % 12;
   const root = NOTE_NAMES[rootSemitone];
-  return root + _getChordSuffix(degree, quality, resolvedQ, tension);
+  return root + _getChordSuffix(degree, quality, resolvedQ, tension, parMinor);
 }
 
 /**
  * 度数表記のコード名を返す (I, ii7, Isus4 など)
  */
-function getDegreeName(degree, quality, tension) {
-  const resolvedQ = resolveQuality(degree, quality);
-  let base = DEGREE_LABELS[degree];
-  
-  // デフォルトが vii° などの場合、サフィックスが重複しないように調整
+function getDegreeName(degree, quality, tension, parMinor = false) {
+  const resolvedQ = resolveQuality(degree, quality, parMinor);
+  const labels = parMinor ? PAR_MINOR_LABELS : DEGREE_LABELS;
+  let base = labels[degree];
+
   if (base.endsWith('°') && resolvedQ === 'dim') {
-      base = base.slice(0, -1);
+    base = base.slice(0, -1);
   }
-  
-  return base + _getChordSuffix(degree, quality, resolvedQ, tension);
+
+  return base + _getChordSuffix(degree, quality, resolvedQ, tension, parMinor);
 }
 
 /**
  * コードの修飾部分（サフィックス）を計算する内部関数
  */
-function _getChordSuffix(degree, quality, resolvedQ, tension) {
+function _getChordSuffix(degree, quality, resolvedQ, tension, parMinor = false) {
   let suffix = '';
   
   // クオリティサフィックス
@@ -115,7 +120,8 @@ function _getChordSuffix(degree, quality, resolvedQ, tension) {
     if (resolvedQ === 'sus4') {
       suffix += '7sus4';
     } else if (resolvedQ === 'M') {
-      const isMaj7 = quality === 'Scale' && SCALE_7TH[degree] === 11;
+      const scale7th = parMinor ? PAR_MINOR_7TH : SCALE_7TH;
+      const isMaj7 = quality === 'Scale' && scale7th[degree] === 11;
       suffix += isMaj7 ? 'maj7' : '7';
     } else if (resolvedQ === 'dim') {
       suffix += '7';

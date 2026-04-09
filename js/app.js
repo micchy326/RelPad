@@ -13,6 +13,8 @@ const state = {
   volume: 0.7,
   displayMode: 'degree',
   isSeventh: false,
+  isParallelMinor: false,
+  isMuted: false,
 };
 
 function getEffectiveTension() {
@@ -149,6 +151,32 @@ function bindEvents() {
     chip.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   });
 
+  // ミュートボタン (より確実にイベントを拾うため個別に詳細に定義)
+  const muteBtn = document.getElementById('muteBtn');
+  if (muteBtn) {
+    const handleMuteDown = (e) => {
+      e.preventDefault();
+      try { muteBtn.setPointerCapture(e.pointerId); } catch(err) {}
+      state.isMuted = true;
+      synth.isMuted = true;
+      synth.stopAll(true);
+      muteBtn.classList.add('active');
+    };
+    const handleMuteUp = (e) => {
+      e.preventDefault();
+      state.isMuted = false;
+      synth.isMuted = false;
+      muteBtn.classList.remove('active');
+    };
+    muteBtn.addEventListener('pointerdown', handleMuteDown, {passive: false});
+    muteBtn.addEventListener('pointerup', handleMuteUp, {passive: false});
+    muteBtn.addEventListener('pointercancel', handleMuteUp, {passive: false});
+    // touchstart も念のため明示的に抑制
+    muteBtn.addEventListener('touchstart', e => {
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+  }
+
   // 鍵盤タップ — 単音再生＆対象キー設定
   document.getElementById('keyboard').addEventListener('pointerdown', async e => {
     const key = e.target.closest('[data-midi]');
@@ -193,6 +221,27 @@ function bindEvents() {
     tappedKeyOffset = null;
   });
 
+  // 並行短調モード（モメンタリー）
+  const parMinorBtn = document.getElementById('parallelMinorBtn');
+  if (parMinorBtn) {
+    parMinorBtn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      parMinorBtn.setPointerCapture(e.pointerId);
+      state.isParallelMinor = true;
+      parMinorBtn.classList.add('on-par');
+      updateAllChordLabels();
+    });
+    const releasePar = (e) => {
+      e.preventDefault();
+      state.isParallelMinor = false;
+      parMinorBtn.classList.remove('on-par');
+      updateAllChordLabels();
+    };
+    parMinorBtn.addEventListener('pointerup', releasePar);
+    parMinorBtn.addEventListener('pointercancel', releasePar);
+    parMinorBtn.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  }
+
   // 転調サポート (Modulation Cluster)
   document.querySelectorAll('[data-mod]').forEach(btn => {
     btn.addEventListener('pointerdown', e => {
@@ -227,7 +276,7 @@ async function triggerChord(btn) {
   await synth.ensureReady();
 
   const effTension = getEffectiveTension();
-  const notes = getChordNotes(degree, state.quality, effTension, state.keyOffset);
+  const notes = getChordNotes(degree, state.quality, effTension, state.keyOffset, state.isParallelMinor);
   synth.playChord(notes);
   keyboard.highlight(notes);
 
@@ -251,19 +300,19 @@ function updateAllChordLabels() {
     const nameEl = btn.querySelector('.cbtn-name');
 
     if (numEl) {
-      const dName = getDegreeName(degree, state.quality, effTension);
+      const dName = getDegreeName(degree, state.quality, effTension, state.isParallelMinor);
       numEl.textContent = dName;
       numEl.classList.toggle('long-text', dName.length > 5);
       numEl.classList.toggle('extra-long-text', dName.length > 8);
     }
     if (nameEl) {
-      const cName = getChordName(degree, state.quality, effTension, state.keyOffset);
+      const cName = getChordName(degree, state.quality, effTension, state.keyOffset, state.isParallelMinor);
       nameEl.textContent = cName;
       nameEl.classList.toggle('long-text', cName.length > 8);
     }
     // デフォルトクオリティに合わせてボーダー色クラスを更新
     btn.classList.remove('cbtn-maj', 'cbtn-min', 'cbtn-dim');
-    const dq = DEGREE_QUALITY[degree];
+    const dq = (state.isParallelMinor ? PAR_MINOR_QUALITY : DEGREE_QUALITY)[degree];
     btn.classList.add(dq === 'M' ? 'cbtn-maj' : dq === 'm' ? 'cbtn-min' : 'cbtn-dim');
   });
 }
