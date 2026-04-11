@@ -700,7 +700,7 @@ footer .hint {
 @media (max-height: 500px) {
   :root {
     --kb-height: 52px;
-    --kb-bk-ratio: 0.231;
+    --kb-bk-ratio: 0.4;
     /* 52px * 0.231 ≈ 12px */
     --app-px: 14px;
   }
