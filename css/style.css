@@ -15,7 +15,7 @@
   --app-px: 14px;
   --kb-height: 110px;
   --kb-bk-ratio: 0.5;
-  /* 110px * 0.291 ≈ 32px */
+  /* 110px * 0.5 = 55px */
   --kb-bk-height: calc(var(--kb-height) * var(--kb-bk-ratio));
 }
 
@@ -701,7 +701,7 @@ footer .hint {
   :root {
     --kb-height: 52px;
     --kb-bk-ratio: 0.4;
-    /* 52px * 0.231 ≈ 12px */
+    /* 52px * 0.4 = 20.8px */
     --app-px: 14px;
   }
 
