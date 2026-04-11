@@ -16,6 +16,7 @@ const state = {
   isParallelMinor: false,
   isMuted: false,
   isLayoutSwapped: false,
+  chordButtons: []
 };
 
 function getEffectiveTension() {
@@ -64,6 +65,8 @@ document.addEventListener('DOMContentLoaded', () => {
   buildKeySelect();
   updateAllChordLabels();
   bindEvents();
+
+  state.chordButtons = Array.from(document.querySelectorAll('[data-degree]'));
 });
 
 function buildKeySelect() {
@@ -223,11 +226,7 @@ function bindEvents() {
 
     const applyBtn = document.getElementById('applyKeyBtn');
     const targetEl = document.getElementById('targetKeyName');
-    if (targetEl) {
-      targetEl.textContent = KEY_LABELS[tappedKeyOffset];
-    } else {
-      applyBtn.textContent = `キーを ${KEY_LABELS[tappedKeyOffset]} に変更`;
-    }
+    if (targetEl) targetEl.textContent = KEY_LABELS[tappedKeyOffset];
     applyBtn.style.display = 'inline-block';
   });
 
@@ -319,8 +318,8 @@ async function triggerChord(btn) {
   const el = document.getElementById('latencyDisp');
   if (el) el.textContent = `JS: ${ms}ms`;
 
-  // ボタンのアクティブ表示
-  document.querySelectorAll('[data-degree]').forEach(b => b.classList.remove('playing'));
+  // ボタンのアクティブ表示 (キャッシュを利用)
+  state.chordButtons.forEach(b => b.classList.remove('playing'));
   btn.classList.add('playing');
 }
 

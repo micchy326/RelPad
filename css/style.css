@@ -12,8 +12,10 @@
   --min-color: #5ecec6;
   --dim-color: #f7956a;
 
+  --app-px:       14px;
   --kb-height:    110px;
-  --kb-bk-height: 32px; /* 高さを半分にしてスペース効率と視覚的バランスを調整 */
+  --kb-bk-ratio:  0.291; /* 110px * 0.291 ≈ 32px */
+  --kb-bk-height: calc(var(--kb-height) * var(--kb-bk-ratio));
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,7 +49,7 @@ header {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
-  padding: 8px 14px;
+  padding: 8px var(--app-px);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -152,7 +154,7 @@ input[type=range]::-moz-range-thumb {
 ═══════════════════════════ */
 .kb-section {
   flex-shrink: 0;
-  padding: 8px 14px 6px;
+  padding: 8px var(--app-px) 6px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -305,7 +307,7 @@ input[type=range]::-moz-range-thumb {
   display: flex;
   flex-direction: row;
   gap: 8px;
-  padding: 2px 14px 6px; /* 余白を削って鍵盤のスペースを確保 */
+  padding: 2px var(--app-px) 6px; /* 余白を削って鍵盤のスペースを確保 */
   overflow: hidden;
   min-height: 0;
 }
@@ -511,7 +513,7 @@ footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 14px;
+  padding: 4px var(--app-px);
   background: var(--surface);
   border-top: 1px solid var(--border);
 }
@@ -537,20 +539,14 @@ footer .hint {
    レスポンシブ
 ═══════════════════════════ */
 @media (min-width: 600px) {
-  header, .kb-section, .pad-area, footer {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
+  :root { --app-px: 18px; }
 }
 
 @media (min-width: 900px) {
-  header, .kb-section, .pad-area, footer {
-    padding-left: 24px;
-    padding-right: 24px;
-  }
   :root {
-    --kb-height:    100px;
-    --kb-bk-height: 63px;
+    --app-px: 24px;
+    --kb-height: 100px;
+    --kb-bk-ratio: 0.63; /* 100px * 0.63 = 63px */
   }
   .chord-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -567,10 +563,11 @@ footer .hint {
 @media (max-height: 500px) {
   :root {
     --kb-height: 52px;
-    --kb-bk-height: 12px;
+    --kb-bk-ratio: 0.231; /* 52px * 0.231 ≈ 12px */
+    --app-px: 14px;
   }
   header {
-    padding: 3px 14px;
+    padding: 3px var(--app-px);
     gap: 4px 10px;
   }
   header h1 {
@@ -590,10 +587,10 @@ footer .hint {
     height: 3px;
   }
   .kb-section {
-    padding: 2px 14px 0px;
+    padding: 2px var(--app-px) 0px;
   }
   .pad-area {
-    padding: 2px 14px 2px;
+    padding: 2px var(--app-px) 2px;
     gap: 4px;
   }
   .modifier-panel {
