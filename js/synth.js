@@ -45,6 +45,13 @@ class Synth {
       silentSrc.start();
 
       Object.keys(this._instrMap).forEach(key => this._loadInstrument(key));
+
+      // タブ復帰時に AudioContext を自動 resume
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      });
     } catch (e) { console.error("[Synth] Init failed", e); }
   }
 

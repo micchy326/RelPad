@@ -186,6 +186,25 @@ function bindEvents() {
     });
   }
 
+  // 全画面切り替え (RequestFullscreen API) + 画面回転ロック
+  const fsBtn = document.getElementById('fullscreenBtn');
+  if (fsBtn) {
+    fsBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().then(() => {
+          // 全画面時、可能なら横画面にロック
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        }).catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    });
+  }
+
   // 鍵盤タップ — 単音再生＆対象キー設定
   document.getElementById('keyboard').addEventListener('pointerdown', async e => {
     const key = e.target.closest('[data-midi]');

@@ -174,15 +174,22 @@ input[type=range]::-moz-range-thumb {
   background: #ea4335;
   color: #fff;
   border: none;
-  padding: 3px 8px;
-  border-radius: 4px;
+  padding: 4px 8px;
+  border-radius: 5px;
   font-size: 11px;
   font-weight: bold;
   cursor: pointer;
   transition: background 0.1s;
+  animation: pulse 2s infinite;
+  white-space: nowrap;
 }
 .apply-key-btn:active {
   background: #d33426;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(234, 67, 53, 0.4); }
+  70% { box-shadow: 0 0 0 6px rgba(234, 67, 53, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(234, 67, 53, 0); }
 }
 
 #keyboard {
@@ -543,5 +550,67 @@ footer .latency {
   }
   .modifier-panel {
     width: 32%;
+  }
+}
+
+/* ═══════════════════════════
+   横向きスマホ (低画面高) 対応
+   ═══════════════════════════ */
+@media (max-height: 500px) {
+  :root {
+    --kb-height: 52px;
+    --kb-bk-height: 24px;
+  }
+  header {
+    padding: 3px 14px;
+    gap: 4px 10px;
+  }
+  header h1 {
+    font-size: 13px;
+    display: none; /* 横向き時はロゴも隠してスペース確保 */
+  }
+  .ctrl-group label {
+    font-size: 10px;
+  }
+  select {
+    padding: 1px 18px 1px 6px;
+    font-size: 11px;
+    height: 22px;
+  }
+  input[type=range] {
+    width: 45px;
+    height: 3px;
+  }
+  .kb-section {
+    padding: 2px 14px 0px;
+  }
+  .pad-area {
+    padding: 2px 14px 2px;
+    gap: 4px;
+  }
+  .modifier-panel {
+    gap: 1px;
+  }
+  .mod-section {
+    gap: 1px;
+  }
+  .mod-chips {
+    gap: 3px;
+  }
+  .chip {
+    border-radius: 5px;
+    font-size: 11px;
+  }
+  .chord-grid {
+    gap: 4px;
+  }
+  .cbtn {
+    border-radius: 6px;
+  }
+  .cbtn-num {
+    font-size: 18px;
+  }
+  footer {
+    display: none;
   }
 }

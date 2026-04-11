@@ -20,6 +20,7 @@
   <div class="ctrl-group">
     <label for="keySelect">キー</label>
     <select id="keySelect"></select>
+    <button id="applyKeyBtn" class="apply-key-btn" style="display:none;">👉 <span id="targetKeyName">C</span></button>
   </div>
 
   <div class="ctrl-group">
@@ -42,16 +43,13 @@
       <button data-display="degree" class="on">度数</button>
       <button data-display="note">音名</button>
       <button id="swapLayoutBtn" class="swap-btn" title="左右入れ替え">⇄</button>
+      <button id="fullscreenBtn" class="swap-btn" title="全画面切替">⛶</button>
     </div>
   </div>
 </header>
 
 <!-- 鍵盤（キー確認用） -->
 <div class="kb-section">
-  <div class="kb-header">
-    <div class="kb-label">キー確認</div>
-    <button id="applyKeyBtn" class="apply-key-btn" style="display: none;">キー適用</button>
-  </div>
   <div id="keyboard"></div>
 </div>
 
