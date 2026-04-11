@@ -1,32 +1,41 @@
 :root {
-  --bg:       #0f0f1a;
-  --surface:  #1c1c2e;
+  --bg: #0f0f1a;
+  --surface: #1c1c2e;
   --surface2: #252538;
-  --border:   #3a3a55;
-  --accent:   #7c6af7;
-  --accent2:  #4ecdc4;
-  --text:     #e8e8f0;
-  --muted:    #888899;
+  --border: #3a3a55;
+  --accent: #7c6af7;
+  --accent2: #4ecdc4;
+  --text: #e8e8f0;
+  --muted: #888899;
 
   --maj-color: #a09aee;
   --min-color: #5ecec6;
   --dim-color: #f7956a;
 
-  --app-px:       14px;
-  --kb-height:    110px;
-  --kb-bk-ratio:  0.291; /* 110px * 0.291 ≈ 32px */
+  --app-px: 14px;
+  --kb-height: 110px;
+  --kb-bk-ratio: 0.5;
+  /* 110px * 0.291 ≈ 32px */
   --kb-bk-height: calc(var(--kb-height) * var(--kb-bk-ratio));
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-html, body {
+html,
+body {
   height: 100%;
   background: var(--bg);
   color: var(--text);
   font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
   overscroll-behavior: none;
-  touch-action: none; /* 全体で拡大・スクロールを禁止 */
+  touch-action: none;
+  /* 全体で拡大・スクロールを禁止 */
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
@@ -66,6 +75,7 @@ header h1 {
   align-items: center;
   gap: 5px;
 }
+
 .ctrl-group label {
   font-size: 11px;
   color: var(--muted);
@@ -97,14 +107,18 @@ input[type=range] {
   outline: none;
   cursor: pointer;
 }
+
 input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 14px; height: 14px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--accent);
 }
+
 input[type=range]::-moz-range-thumb {
-  width: 14px; height: 14px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--accent);
   border: none;
@@ -114,6 +128,7 @@ input[type=range]::-moz-range-thumb {
   display: flex;
   gap: 3px;
 }
+
 .disp-btns button {
   background: var(--surface2);
   border: 1px solid var(--border);
@@ -125,6 +140,7 @@ input[type=range]::-moz-range-thumb {
   transition: background 0.1s, color 0.1s;
   touch-action: none;
 }
+
 .disp-btns button.on {
   background: var(--accent);
   border-color: var(--accent);
@@ -144,6 +160,7 @@ input[type=range]::-moz-range-thumb {
   touch-action: none;
   margin-left: 2px;
 }
+
 .swap-btn:active {
   background: var(--accent);
   color: #fff;
@@ -158,6 +175,7 @@ input[type=range]::-moz-range-thumb {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
+
 .kb-label {
   font-size: 10px;
   color: var(--muted);
@@ -185,26 +203,42 @@ input[type=range]::-moz-range-thumb {
   animation: pulse 2s infinite;
   white-space: nowrap;
 }
+
 .apply-key-btn:active {
   background: #d33426;
 }
+
 @keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(234, 67, 53, 0.4); }
-  70% { box-shadow: 0 0 0 6px rgba(234, 67, 53, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(234, 67, 53, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(234, 67, 53, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 6px rgba(234, 67, 53, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(234, 67, 53, 0);
+  }
 }
 
 #keyboard {
   position: relative;
   width: 100%;
-  overflow-x: auto; /* 横スクロールを有効化 */
+  overflow-x: auto;
+  /* 横スクロールを有効化 */
   user-select: none;
   background: #1a1a2e;
-  scrollbar-width: none; /* スクロールバー自体は隠す（操作性は維持） */
+  scrollbar-width: none;
+  /* スクロールバー自体は隠す（操作性は維持） */
   -ms-overflow-style: none;
-  touch-action: pan-x manipulation; /* スライドを許可しつつダブルタップズームを禁止 */
+  touch-action: pan-x manipulation;
+  /* スライドを許可しつつダブルタップズームを禁止 */
 }
-#keyboard::-webkit-scrollbar { display: none; }
+
+#keyboard::-webkit-scrollbar {
+  display: none;
+}
 
 .kb-inner {
   position: relative;
@@ -222,7 +256,8 @@ input[type=range]::-moz-range-thumb {
 }
 
 .kb-wk {
-  width: 42px; /* 白鍵の幅を少し広げて弾きやすく */
+  width: 42px;
+  /* 白鍵の幅を少し広げて弾きやすく */
   height: 100%;
   background: #dde1f0;
   border: 1px solid #aab;
@@ -237,7 +272,11 @@ input[type=range]::-moz-range-thumb {
   transition: background 0.06s;
   touch-action: pan-x manipulation;
 }
-.kb-wk:active { background: #c8c2f8; }
+
+.kb-wk:active {
+  background: #c8c2f8;
+}
+
 .kb-wk .kb-deg {
   font-size: clamp(7px, 1.8vw, 10px);
   font-weight: 700;
@@ -245,20 +284,40 @@ input[type=range]::-moz-range-thumb {
   line-height: 1;
 }
 
-.kb-wk.kb-root { background: #a8ede6; border-color: var(--accent2); }
-.kb-wk.kb-root .kb-deg { color: #006a5e; }
+.kb-wk.kb-root {
+  background: #a8ede6;
+  border-color: var(--accent2);
+}
 
-.kb-wk.kb-lit  { background: #b8b2f5; border-color: var(--accent); }
-.kb-wk.kb-lit  .kb-deg { color: #3a34aa; }
+.kb-wk.kb-root .kb-deg {
+  color: #006a5e;
+}
 
-.kb-wk.kb-target { background: #ffcccc; border-color: #ea4335; }
-.kb-wk.kb-target .kb-deg { color: #cc0000; }
+.kb-wk.kb-lit {
+  background: #b8b2f5;
+  border-color: var(--accent);
+}
+
+.kb-wk.kb-lit .kb-deg {
+  color: #3a34aa;
+}
+
+.kb-wk.kb-target {
+  background: #ffcccc;
+  border-color: #ea4335;
+}
+
+.kb-wk.kb-target .kb-deg {
+  color: #cc0000;
+}
 
 /* 黒鍵オーバーレイ */
 .kb-black-overlay {
   position: absolute;
-  top: 0; left: 0;
-  width: 100%; /* .kb-inner の幅に追従 */
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* .kb-inner の幅に追従 */
   height: var(--kb-bk-height);
   pointer-events: none;
 }
@@ -266,7 +325,8 @@ input[type=range]::-moz-range-thumb {
 .kb-bk {
   --bk-half: 13px;
   position: absolute;
-  width: 26px; /* 黒鍵の幅も調整 */
+  width: 26px;
+  /* 黒鍵の幅も調整 */
   height: 100%;
   background: #1a1a2e;
   border: 1px solid #333;
@@ -283,21 +343,43 @@ input[type=range]::-moz-range-thumb {
   transition: background 0.06s;
   touch-action: pan-x manipulation;
 }
-.kb-bk:active { background: #4a44cc; }
+
+.kb-bk:active {
+  background: #4a44cc;
+}
+
 .kb-bk .kb-deg {
   font-size: clamp(6px, 1.4vw, 8px);
   color: #777;
   line-height: 1;
 }
 
-.kb-bk.kb-root { background: #1a4a44; border-color: var(--accent2); }
-.kb-bk.kb-root .kb-deg { color: var(--accent2); }
+.kb-bk.kb-root {
+  background: #1a4a44;
+  border-color: var(--accent2);
+}
 
-.kb-bk.kb-lit  { background: #4a44aa; border-color: var(--accent); }
-.kb-bk.kb-lit  .kb-deg { color: #ccc; }
+.kb-bk.kb-root .kb-deg {
+  color: var(--accent2);
+}
 
-.kb-bk.kb-target { background: #882222; border-color: #ea4335; }
-.kb-bk.kb-target .kb-deg { color: #ff9999; }
+.kb-bk.kb-lit {
+  background: #4a44aa;
+  border-color: var(--accent);
+}
+
+.kb-bk.kb-lit .kb-deg {
+  color: #ccc;
+}
+
+.kb-bk.kb-target {
+  background: #882222;
+  border-color: #ea4335;
+}
+
+.kb-bk.kb-target .kb-deg {
+  color: #ff9999;
+}
 
 /* ═══════════════════════════
    パッドエリア（左右分割）
@@ -307,10 +389,12 @@ input[type=range]::-moz-range-thumb {
   display: flex;
   flex-direction: row;
   gap: 8px;
-  padding: 2px var(--app-px) 6px; /* 余白を削って鍵盤のスペースを確保 */
+  padding: 2px var(--app-px) 6px;
+  /* 余白を削って鍵盤のスペースを確保 */
   overflow: hidden;
   min-height: 0;
 }
+
 .pad-area.swapped {
   flex-direction: row-reverse;
 }
@@ -323,7 +407,8 @@ input[type=range]::-moz-range-thumb {
 
 .mute-chip {
   grid-column: 2;
-  grid-row: 1 / 3; /* 2行分の高さにする */
+  grid-row: 1 / 3;
+  /* 2行分の高さにする */
 }
 
 /* ── 左：修飾パネル ── */
@@ -343,12 +428,14 @@ input[type=range]::-moz-range-thumb {
   gap: 4px;
   min-height: 0;
 }
+
 .mod-section-label {
   font-size: 10px;
   color: var(--muted);
   letter-spacing: 0.08em;
   flex-shrink: 0;
 }
+
 .mod-chips {
   flex: 1;
   display: grid;
@@ -381,13 +468,17 @@ input[type=range]::-moz-range-thumb {
   transition: background 0.08s, border-color 0.08s, color 0.08s, transform 0.05s;
   -webkit-tap-highlight-color: transparent;
 }
-.chip:active { transform: scale(0.93); }
+
+.chip:active {
+  transform: scale(0.93);
+}
 
 .chip.on-q {
   border-color: var(--accent2);
   color: var(--accent2);
   background: rgba(78, 205, 196, 0.12);
 }
+
 .chip.on {
   border-color: var(--accent);
   color: var(--accent);
@@ -433,17 +524,30 @@ input[type=range]::-moz-range-thumb {
   justify-content: center;
   gap: 1px;
   min-height: 0;
-  overflow: hidden; /* サイズを固定 */
+  overflow: hidden;
+  /* サイズを固定 */
   white-space: nowrap;
   transition: background 0.07s, transform 0.05s, box-shadow 0.07s;
   -webkit-tap-highlight-color: transparent;
-  touch-action: none; /* ダブルタップ拡大を防止 */
+  touch-action: none;
+  /* ダブルタップ拡大を防止 */
 }
-.cbtn:active { transform: scale(0.94); }
 
-.cbtn-maj { border-color: #5a54aa; }
-.cbtn-min { border-color: #3a9090; }
-.cbtn-dim { border-color: #aa6040; }
+.cbtn:active {
+  transform: scale(0.94);
+}
+
+.cbtn-maj {
+  border-color: #5a54aa;
+}
+
+.cbtn-min {
+  border-color: #3a9090;
+}
+
+.cbtn-dim {
+  border-color: #aa6040;
+}
 
 .cbtn.playing {
   background: var(--accent);
@@ -458,8 +562,14 @@ input[type=range]::-moz-range-thumb {
   font-family: 'Georgia', 'Times New Roman', serif;
   transition: font-size 0.1s;
 }
-.cbtn-num.long-text { font-size: clamp(14px, 4vw, 20px); }
-.cbtn-num.extra-long-text { font-size: clamp(10px, 3vw, 15px); }
+
+.cbtn-num.long-text {
+  font-size: clamp(14px, 4vw, 20px);
+}
+
+.cbtn-num.extra-long-text {
+  font-size: clamp(10px, 3vw, 15px);
+}
 
 .cbtn-name {
   font-size: clamp(9px, 2.2vw, 12px);
@@ -469,13 +579,30 @@ input[type=range]::-moz-range-thumb {
   color: var(--muted);
   line-height: 1;
 }
-.cbtn-name.long-text { font-size: clamp(7px, 1.8vw, 9px); }
 
-.cbtn-maj .cbtn-num { color: var(--maj-color); }
-.cbtn-min .cbtn-num { color: var(--min-color); }
-.cbtn-dim .cbtn-num { color: var(--dim-color); }
-.cbtn.playing .cbtn-num  { color: #fff; }
-.cbtn.playing .cbtn-name { color: rgba(255,255,255,0.75); }
+.cbtn-name.long-text {
+  font-size: clamp(7px, 1.8vw, 9px);
+}
+
+.cbtn-maj .cbtn-num {
+  color: var(--maj-color);
+}
+
+.cbtn-min .cbtn-num {
+  color: var(--min-color);
+}
+
+.cbtn-dim .cbtn-num {
+  color: var(--dim-color);
+}
+
+.cbtn.playing .cbtn-num {
+  color: #fff;
+}
+
+.cbtn.playing .cbtn-name {
+  color: rgba(255, 255, 255, 0.75);
+}
 
 /* 転調サポートクラスター */
 .mod-cluster {
@@ -484,6 +611,7 @@ input[type=range]::-moz-range-thumb {
   grid-template-rows: 1fr 1fr;
   gap: 5px;
 }
+
 .mod-btn {
   background: var(--surface2);
   border: 1px solid var(--border);
@@ -498,6 +626,7 @@ input[type=range]::-moz-range-thumb {
   transition: all 0.1s;
   touch-action: none;
 }
+
 .mod-btn:active {
   background: var(--accent2);
   color: var(--bg);
@@ -517,41 +646,49 @@ footer {
   background: var(--surface);
   border-top: 1px solid var(--border);
 }
+
 footer .hint {
   font-size: 10px;
   color: var(--muted);
 }
+
 .footer-stats {
   display: flex;
   gap: 10px;
   align-items: center;
 }
+
 .footer-stats span {
   font-size: 10px;
   font-family: monospace;
   color: var(--accent2);
   line-height: 1.2;
 }
-.footer-stats .version {
-}
+
+.footer-stats .version {}
 
 /* ═══════════════════════════
    レスポンシブ
 ═══════════════════════════ */
 @media (min-width: 600px) {
-  :root { --app-px: 18px; }
+  :root {
+    --app-px: 18px;
+  }
 }
 
 @media (min-width: 900px) {
   :root {
     --app-px: 24px;
     --kb-height: 100px;
-    --kb-bk-ratio: 0.63; /* 100px * 0.63 = 63px */
+    --kb-bk-ratio: 0.63;
+    /* 100px * 0.63 = 63px */
   }
+
   .chord-grid {
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: repeat(4, 1fr);
   }
+
   .modifier-panel {
     width: 32%;
   }
@@ -563,58 +700,75 @@ footer .hint {
 @media (max-height: 500px) {
   :root {
     --kb-height: 52px;
-    --kb-bk-ratio: 0.231; /* 52px * 0.231 ≈ 12px */
+    --kb-bk-ratio: 0.231;
+    /* 52px * 0.231 ≈ 12px */
     --app-px: 14px;
   }
+
   header {
     padding: 3px var(--app-px);
     gap: 4px 10px;
   }
+
   header h1 {
     font-size: 13px;
-    display: none; /* 横向き時はロゴも隠してスペース確保 */
+    display: none;
+    /* 横向き時はロゴも隠してスペース確保 */
   }
+
   .ctrl-group label {
     font-size: 10px;
   }
+
   select {
     padding: 1px 18px 1px 6px;
     font-size: 11px;
     height: 22px;
   }
+
   input[type=range] {
     width: 45px;
     height: 3px;
   }
+
   .kb-section {
     padding: 2px var(--app-px) 0px;
   }
+
   .pad-area {
     padding: 2px var(--app-px) 2px;
     gap: 4px;
   }
+
   .modifier-panel {
     gap: 1px;
   }
+
   .mod-section {
     gap: 1px;
   }
+
   .mod-chips {
     gap: 3px;
   }
+
   .chip {
     border-radius: 5px;
     font-size: 11px;
   }
+
   .chord-grid {
     gap: 4px;
   }
+
   .cbtn {
     border-radius: 6px;
   }
+
   .cbtn-num {
     font-size: 18px;
   }
+
   footer {
     display: none;
   }

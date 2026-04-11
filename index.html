@@ -145,7 +145,18 @@
 <script>
   // Service Worker 登録
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // version.js をフェッチして最新のバージョン番号を取得し、SWの更新を強制する
+    fetch('js/version.js', { cache: 'no-store' })
+      .then(r => r.text())
+      .then(text => {
+        const vMatch = text.match(/APP_VERSION\s*=\s*['"](.*?)['"]/);
+        const v = vMatch ? vMatch[1] : Date.now();
+        navigator.serviceWorker.register(`sw.js?v=${v}`)
+          .catch(err => console.error('SW failed', err));
+      }).catch(() => {
+        // フェッチ失敗時のフォールバック
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
   }
 </script>
 </body>
