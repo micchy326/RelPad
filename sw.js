@@ -11,8 +11,8 @@ const ASSETS = [
   './js/keyboard.js',
   './js/app.js',
   './manifest.json',
-  `./icons/icon-192.png?v=${APP_VERSION}`,
-  `./icons/icon-512.png?v=${APP_VERSION}`,
+  `./icons/relpad-192.png?v=${APP_VERSION}`,
+  `./icons/relpad-512.png?v=${APP_VERSION}`,
 ];
 
 self.addEventListener('install', e => {
