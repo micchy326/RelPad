@@ -506,8 +506,8 @@ input[type=range]::-moz-range-thumb {
 .chord-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(4, 1fr);
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: auto;
   gap: 7px;
   min-height: 0;
 }
@@ -616,7 +616,7 @@ input[type=range]::-moz-range-thumb {
 }
 
 #viewCliche {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(2, 1fr);
 }
 
@@ -701,8 +701,8 @@ footer .hint {
   }
 
   .chord-grid {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(4, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: auto;
   }
 
   .modifier-panel {

@@ -18,7 +18,7 @@ const state = {
   isLayoutSwapped: false,
   chordButtons: [],
   clicheActive: false,
-  clicheOffsets: { root: 0, third: 0, fifth: 0 },
+  clicheOffsets: { root: 0, third: 0, fifth: 0, seventh: 0 },
   clicheSourceDegree: null
 };
 
@@ -317,7 +317,7 @@ function bindEvents() {
       e.preventDefault();
       const part = btn.dataset.part; // '0','1','2' (root, 3rd, 5th)
       const dir = parseInt(btn.dataset.dir, 10);
-      const map = { '0': 'root', '1': 'third', '2': 'fifth' };
+      const map = { '0': 'root', '1': 'third', '2': 'fifth', '3': 'seventh' };
       state.clicheOffsets[map[part]] += dir;
 
       // 現在のコードを再発音
@@ -353,7 +353,7 @@ async function triggerChord(btn, isClicheUpdate = false) {
   // クリシェリセット条件：自分自身を再度叩く場合を除き、別のコードを弾いたら数値のみリセット
   // （ユーザー要望によりモード自体は維持）
   if (!isClicheUpdate && state.clicheActive && degree !== state.clicheSourceDegree) {
-    state.clicheOffsets = { root: 0, third: 0, fifth: 0 };
+    state.clicheOffsets = { root: 0, third: 0, fifth: 0, seventh: 0 };
   }
 
   // AudioContext 初期化（初回 or resume）
@@ -364,11 +364,24 @@ async function triggerChord(btn, isClicheUpdate = false) {
 
   if (state.clicheActive) {
     state.clicheSourceDegree = degree;
+    
+    // 7th の操作があるのに音が足りない場合、デフォの 7th を補完
+    if (state.clicheOffsets.seventh !== 0 && notes.length <= 4) {
+      // getChordNotes と同じ計算で 7th を追加
+      const semitones = state.isParallelMinor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+      const scale7th = state.isParallelMinor ? [10, 10, 11, 10, 10, 11, 10] : [11, 10, 10, 11, 10, 10, 10];
+      const rootMidi = 48 + state.keyOffset + semitones[degree];
+      const fourthNote = rootMidi + scale7th[degree];
+      notes.push(fourthNote);
+      notes.sort((a, b) => a - b);
+    }
+
     // getChordNotes は [Bass, Root, 3rd, 5th...] を返すので
     if (notes[0] !== undefined) notes[0] += state.clicheOffsets.root;
     if (notes[1] !== undefined) notes[1] += state.clicheOffsets.root;
     if (notes[2] !== undefined) notes[2] += state.clicheOffsets.third;
     if (notes[3] !== undefined) notes[3] += state.clicheOffsets.fifth;
+    if (notes[4] !== undefined) notes[4] += state.clicheOffsets.seventh;
   }
 
   synth.playChord(notes);
