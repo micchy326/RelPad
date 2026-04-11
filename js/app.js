@@ -16,7 +16,10 @@ const state = {
   isParallelMinor: false,
   isMuted: false,
   isLayoutSwapped: false,
-  chordButtons: []
+  chordButtons: [],
+  clicheActive: false,
+  clicheOffsets: { root: 0, third: 0, fifth: 0 },
+  clicheSourceDegree: null
 };
 
 function getEffectiveTension() {
@@ -298,18 +301,76 @@ function bindEvents() {
     // passive:false で touchstart のデフォルト動作（スクロール等）を抑制
     btn.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   });
+
+  // クリシェトグル
+  const clicheChip = document.getElementById('clicheChip');
+  if (clicheChip) {
+    clicheChip.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      toggleClicheMode();
+    });
+  }
+
+  // クリシェ調整ボタン
+  document.querySelectorAll('.cliche-btn').forEach(btn => {
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const part = btn.dataset.part; // '0','1','2' (root, 3rd, 5th)
+      const dir = parseInt(btn.dataset.dir, 10);
+      const map = { '0': 'root', '1': 'third', '2': 'fifth' };
+      state.clicheOffsets[map[part]] += dir;
+
+      // 現在のコードを再発音
+      if (state.clicheSourceDegree !== null) {
+        const targetBtn = state.chordButtons.find(b => parseInt(b.dataset.degree) === state.clicheSourceDegree);
+        if (targetBtn) triggerChord(targetBtn, true);
+      }
+    });
+  });
 }
 
-// ──────── 演奏 ────────
-async function triggerChord(btn) {
+function toggleClicheMode() {
+  state.clicheActive = !state.clicheActive;
+  const chip = document.getElementById('clicheChip');
+  chip.classList.toggle('on', state.clicheActive);
+
+  // クラスター表示切り替え
+  document.getElementById('viewNormal').style.display = state.clicheActive ? 'none' : 'grid';
+  document.getElementById('viewCliche').style.display = state.clicheActive ? 'grid' : 'none';
+
+  if (!state.clicheActive) resetCliche();
+}
+
+function resetCliche() {
+  state.clicheOffsets = { root: 0, third: 0, fifth: 0 };
+  state.clicheSourceDegree = null;
+}
+
+async function triggerChord(btn, isClicheUpdate = false) {
   const degree = parseInt(btn.dataset.degree, 10);
   const t0 = performance.now();
+
+  // クリシェリセット条件：自分自身を再度叩く場合を除き、別のコードを弾いたら数値のみリセット
+  // （ユーザー要望によりモード自体は維持）
+  if (!isClicheUpdate && state.clicheActive && degree !== state.clicheSourceDegree) {
+    state.clicheOffsets = { root: 0, third: 0, fifth: 0 };
+  }
 
   // AudioContext 初期化（初回 or resume）
   await synth.ensureReady();
 
   const effTension = getEffectiveTension();
-  const notes = getChordNotes(degree, state.quality, effTension, state.keyOffset, state.isParallelMinor);
+  let notes = getChordNotes(degree, state.quality, effTension, state.keyOffset, state.isParallelMinor);
+
+  if (state.clicheActive) {
+    state.clicheSourceDegree = degree;
+    // getChordNotes は [Bass, Root, 3rd, 5th...] を返すので
+    if (notes[0] !== undefined) notes[0] += state.clicheOffsets.root;
+    if (notes[1] !== undefined) notes[1] += state.clicheOffsets.root;
+    if (notes[2] !== undefined) notes[2] += state.clicheOffsets.third;
+    if (notes[3] !== undefined) notes[3] += state.clicheOffsets.fifth;
+  }
+
   synth.playChord(notes);
   keyboard.highlight(notes);
 

@@ -604,15 +604,23 @@ input[type=range]::-moz-range-thumb {
   color: rgba(255, 255, 255, 0.75);
 }
 
-/* 転調サポートクラスター */
-.mod-cluster {
+.cluster-view {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 5px;
+  height: 100%;
+  gap: 4px;
 }
 
-.mod-btn {
+#viewNormal {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+#viewCliche {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+
+.mod-btn, .cliche-btn {
   background: var(--surface2);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -625,6 +633,14 @@ input[type=range]::-moz-range-thumb {
   cursor: pointer;
   transition: all 0.1s;
   touch-action: none;
+}
+.mod-btn:active, .cliche-btn:active {
+  background: var(--accent2);
+  color: var(--bg);
+  transform: scale(0.93);
+}
+.cliche-btn {
+  color: var(--accent); /* クリシェ用は色を分ける */
 }
 
 .mod-btn:active {
