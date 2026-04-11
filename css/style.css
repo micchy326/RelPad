@@ -13,7 +13,7 @@
   --dim-color: #f7956a;
 
   --kb-height:    110px;
-  --kb-bk-height: 64px; /* わずかに短くして演奏性を向上 */
+  --kb-bk-height: 32px; /* 高さを半分にしてスペース効率と視覚的バランスを調整 */
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -519,10 +519,18 @@ footer .hint {
   font-size: 10px;
   color: var(--muted);
 }
-footer .latency {
+.footer-stats {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.footer-stats span {
   font-size: 10px;
-  color: var(--accent2);
   font-family: monospace;
+  color: var(--accent2);
+  line-height: 1.2;
+}
+.footer-stats .version {
 }
 
 /* ═══════════════════════════
@@ -559,7 +567,7 @@ footer .latency {
 @media (max-height: 500px) {
   :root {
     --kb-height: 52px;
-    --kb-bk-height: 24px;
+    --kb-bk-height: 12px;
   }
   header {
     padding: 3px 14px;

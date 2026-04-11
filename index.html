@@ -9,7 +9,7 @@
   <title>RelPad</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=0.1.5">
 </head>
 <body oncontextmenu="return false;">
 
@@ -131,13 +131,17 @@
 <!-- フッター -->
 <footer>
   <span class="hint">修飾を選んでコードをタップ · キー変更で即転調</span>
-  <span class="latency" id="latencyDisp">―</span>
+  <div class="footer-stats">
+    <span class="version" id="versionDisp">v...</span>
+    <span class="latency" id="latencyDisp">―</span>
+  </div>
 </footer>
 
-<script src="js/chords.js"></script>
-<script src="js/synth.js"></script>
-<script src="js/keyboard.js"></script>
-<script src="js/app.js"></script>
+<script src="js/version.js?v=0.1.5"></script>
+<script src="js/chords.js?v=0.1.5"></script>
+<script src="js/synth.js?v=0.1.5"></script>
+<script src="js/keyboard.js?v=0.1.5"></script>
+<script src="js/app.js?v=0.1.5"></script>
 <script>
   // Service Worker 登録
   if ('serviceWorker' in navigator) {

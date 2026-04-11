@@ -1,9 +1,11 @@
-const CACHE = 'relpad-v44';
+importScripts('js/version.js');
+const CACHE = 'relpad-' + APP_VERSION;
 const SOUNDFONT_CACHE = 'relpad-soundfonts';
 const ASSETS = [
   './',
   './index.html',
   './css/style.css',
+  './js/version.js',
   './js/chords.js',
   './js/synth.js',
   './js/keyboard.js',
@@ -44,9 +46,9 @@ self.addEventListener('fetch', e => {
       })
     );
   } else {
-    // ローカルアセットのキャッシュ
+    // ローカルアセットのキャッシュ（クエリパラメータを無視してマッチング）
     e.respondWith(
-      caches.match(e.request).then(cached => cached || fetch(e.request))
+      caches.match(e.request, { ignoreSearch: true }).then(cached => cached || fetch(e.request))
     );
   }
 });

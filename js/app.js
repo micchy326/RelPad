@@ -45,6 +45,10 @@ function updateTensionUI() {
 
 // ──────── 初期化 ────────
 document.addEventListener('DOMContentLoaded', () => {
+  // バージョン表示更新を最優先で実行
+  const vDisp = document.getElementById('versionDisp');
+  if (vDisp) vDisp.textContent = `v${APP_VERSION}`;
+
   keyboard = new Keyboard(document.getElementById('keyboard'));
 
   // 何もない場所でのダブルタップ拡大を防止
