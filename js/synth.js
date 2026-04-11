@@ -46,12 +46,18 @@ class Synth {
 
       Object.keys(this._instrMap).forEach(key => this._loadInstrument(key));
 
-      // タブ復帰時に AudioContext を自動 resume
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
+      // タブ・アプリ復帰時に AudioContext を自動 resume
+      // visibilitychange: タブ切り替え
+      // pageshow: iOS Safari でのアプリ切り替え復帰
+      // focus: ウィンドウへのフォーカス復帰
+      const tryResume = () => {
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
         }
-      });
+      };
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) tryResume(); });
+      window.addEventListener('pageshow', tryResume);
+      window.addEventListener('focus', tryResume);
     } catch (e) { console.error("[Synth] Init failed", e); }
   }
 
@@ -102,7 +108,9 @@ class Synth {
 
   async ensureReady() {
     if (!this.ctx) await this.init();
-    else if (this.ctx.state === 'suspended') await this.ctx.resume();
+    // state が 'running' でも iOS Safari はアプリ切り替え後に無音になることがある。
+    // resume() は動作中の ctx への呼び出しは即時 no-op なので毎回呼んで問題なし。
+    else await this.ctx.resume().catch(() => {});
     try {
       const loads = [this._loadInstrument(this._timbre)];
       if (this._timbre === 'eguitar') loads.push(this._loadInstrument('eguitar_muted'));

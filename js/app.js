@@ -221,8 +221,13 @@ function bindEvents() {
     keyboard.setTargetKey(tappedKeyOffset);
 
     const applyBtn = document.getElementById('applyKeyBtn');
+    const targetEl = document.getElementById('targetKeyName');
+    if (targetEl) {
+      targetEl.textContent = KEY_LABELS[tappedKeyOffset];
+    } else {
+      applyBtn.textContent = `キーを ${KEY_LABELS[tappedKeyOffset]} に変更`;
+    }
     applyBtn.style.display = 'inline-block';
-    applyBtn.textContent = `キーを ${KEY_LABELS[tappedKeyOffset]} に変更`;
   });
 
   // 3和音/4和音 トグル
