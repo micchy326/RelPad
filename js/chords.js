@@ -123,8 +123,6 @@ function _getChordSuffix(degree, quality, resolvedQ, tension, parMinor = false) 
       const scale7th = parMinor ? PAR_MINOR_7TH : SCALE_7TH;
       const isMaj7 = quality === 'Scale' && scale7th[degree] === 11;
       suffix += isMaj7 ? 'maj7' : '7';
-    } else if (resolvedQ === 'dim') {
-      suffix += '7';
     } else {
       suffix += '7';
     }

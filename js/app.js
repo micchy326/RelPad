@@ -28,7 +28,6 @@ function getEffectiveTension() {
 
 const synth = new Synth();
 let keyboard;
-let currentDegree = null;
 let tappedKeyOffset = null;
 
 function updateQualityUI() {
@@ -215,8 +214,6 @@ function bindEvents() {
     if (!key) return;
     // e.preventDefault(); // ← スクロールを許可するためにコメントアウト
     await synth.ensureReady();
-    synth.timbre = state.timbre;
-    synth.volume = state.volume;
     const midi = parseInt(key.dataset.midi, 10);
     synth.playNote(midi);
 
@@ -325,7 +322,6 @@ async function triggerChord(btn) {
   // ボタンのアクティブ表示
   document.querySelectorAll('[data-degree]').forEach(b => b.classList.remove('playing'));
   btn.classList.add('playing');
-  currentDegree = degree;
 }
 
 // ──────── ラベル更新 ────────

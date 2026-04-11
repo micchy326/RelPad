@@ -44,14 +44,8 @@ class Synth {
       silentSrc.connect(this.ctx.destination);
       silentSrc.start();
 
-      Object.keys(this._instrMap).forEach(key => this._loadInstrument(key));
-
-      // タブ・アプリ復帰時に AudioContext を自動 resume
-      // visibilitychange: タブ切り替え
-      // pageshow: iOS Safari でのアプリ切り替え復帰
-      // focus: ウィンドウへのフォーカス復帰
       const tryResume = () => {
-        if (this.ctx && this.ctx.state === 'suspended') {
+        if (this.ctx) {
           this.ctx.resume().catch(() => {});
         }
       };

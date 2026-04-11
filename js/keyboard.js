@@ -60,7 +60,14 @@ class Keyboard {
     // START_MIDIを12下げて、NUM_SEMIを48（4オクターブ）に。
     const START_MIDI = 36 + this.keyOffset;
     const NUM_SEMI  = 53;   // CDEまで (4オクターブ +α)
-    const TOTAL_WHITE = 31; // 28 + 3 (CDE)
+    
+    // 白鍵の総数を数えて位置計算を正確にする
+    let totalWhite = 0;
+    for (let i = 0; i < NUM_SEMI; i++) {
+        const midi = START_MIDI + i;
+        const intervalFromRoot = ((midi % 12 - this.keyOffset) % 12 + 12) % 12;
+        if (WHITE_SEMITONES.has(intervalFromRoot)) totalWhite++;
+    }
 
     this.container.innerHTML = '';
     this._keys = [];
@@ -90,7 +97,7 @@ class Keyboard {
             key.el = el;
             wIdx++;
         } else {
-            const el = this._makeBlackKey(midi, wIdx, TOTAL_WHITE);
+            const el = this._makeBlackKey(midi, wIdx, totalWhite);
             blackOverlay.appendChild(el);
             key.el = el;
         }
